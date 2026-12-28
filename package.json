@@ -36,6 +36,7 @@
     "build:mcp-sidecar": "pnpm prepare:desktop && node tools/build-mcp-sidecar.mjs",
     "build:desktop": "pnpm run build:mcp-sidecar && pnpm run build",
     "build:windows": "node tools/build-windows.mjs",
+    "generate:icons": "node tools/generate-icons.mjs",
     "generate:contracts": "node tools/generate-contracts.mjs",
     "check:docs": "node tools/check-readmes.mjs && node tools/generate-cerudew-reference.mjs --check && node tools/generate-table-functions.mjs --check && node tools/generate-code-languages.mjs --check",
     "check:licenses": "node tools/check-licenses.mjs",

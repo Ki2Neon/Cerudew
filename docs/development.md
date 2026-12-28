@@ -11,12 +11,13 @@
 
 ## アプリアイコン
 
-原本は透過 PNG の `app-icon.png`。デスクトップ版、モバイル版、Web 版、README のアイコンをまとめて更新する。
+原本は絵柄を横幅いっぱいに収めた正方形の透過 PNG `app-icon.png`。デスクトップ版、モバイル版、Web 版、README のアイコンをまとめて更新する。
 
 ```powershell
-pnpm exec tauri icon app-icon.png --output src-tauri/icons
-Copy-Item -LiteralPath src-tauri/icons/128x128@2x.png -Destination public/cerudew.png
+pnpm generate:icons
 ```
+
+Android の丸形アイコンは絵柄の最小外接円を基準に配置する。アダプティブアイコンは [Android の安全領域](https://developer.android.com/develop/ui/views/launch/icon_design_adaptive) に合わせる。原本を差し替えた場合は `tools/generate-icons.mjs` の円の中心と半径も確認する。
 
 ## 起動とビルド
 

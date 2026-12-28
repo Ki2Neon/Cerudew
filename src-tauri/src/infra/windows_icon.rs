@@ -86,6 +86,14 @@ mod tests {
             let icon = small_icon(small_icon_pixels(scale));
             assert_eq!((icon.width(), icon.height()), (pixels, pixels));
             assert_eq!(icon.rgba().len(), (pixels * pixels * 4) as usize);
+            // The tip and the outer arc must reach both edges at every DPI.
+            let rows = icon.rgba().chunks_exact(pixels as usize * 4);
+            for edge in [3, pixels as usize * 4 - 1] {
+                assert!(
+                    rows.clone().any(|row| row[edge] >= 64),
+                    "inset at {pixels}px"
+                );
+            }
             // Check transparency and both brand colors even at 16 physical pixels.
             let mut pixels = icon.rgba().chunks_exact(4);
             assert!(pixels.clone().any(|p| p[3] == 0));
