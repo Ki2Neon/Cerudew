@@ -1,0 +1,180 @@
+.fw-preview-inline {
+  position: static;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+}
+.fw-dialog.fw-lightbox {
+  width: 90vw;
+  height: 90dvh;
+  overflow: hidden;
+}
+.fw-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.fw-preview .fw-preview-title {
+  position: relative;
+  flex: none;
+  justify-content: center;
+  padding: 4px 36px;
+  min-height: 34px;
+}
+.fw-preview-title > button {
+  position: absolute;
+  inset-inline-end: 5px;
+}
+.fw-preview-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fw-preview .fw-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--app-bg);
+  overscroll-behavior: contain;
+}
+.fw-content > span,
+.fw-content > button {
+  margin: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 8px;
+}
+.fw-preview-inline .fw-content[tabindex] {
+  cursor: zoom-in;
+}
+.fw-preview .fw-pixels {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fw-pixels::-webkit-scrollbar {
+  display: none;
+}
+.fw-pixels > :is(img, video) {
+  display: block;
+  flex: none;
+  margin: auto;
+  /* The intrinsic dimensions can be ready before load/loadedmetadata.
+     Until then let auto sizing preserve their ratio within the same bounds. */
+  max-width: calc(100cqw * var(--fw-scale));
+  max-height: calc(100cqh * var(--fw-scale));
+  width: calc(min(100cqw, 100cqh * var(--fw-media-aspect)) * var(--fw-scale));
+  height: calc(min(100cqh, 100cqw / var(--fw-media-aspect)) * var(--fw-scale));
+  object-fit: contain;
+}
+.fw-content[data-zoomed] .fw-pixels {
+  cursor: grab;
+  touch-action: none;
+}
+.fw-content[data-zoomed] .fw-pixels:active {
+  cursor: grabbing;
+}
+.fw-video-tools {
+  flex: none;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: default;
+}
+.fw-video-tools input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--focus);
+  cursor: pointer;
+}
+.fw-doc {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--preview-surface);
+  color: var(--preview-text);
+}
+.fw-doc > * {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+.fw-source-scroll,
+.fw-doc .preview-section__body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
+}
+.fw-doc .preview-section__body--a4 {
+  padding: 5px;
+}
+.fw-doc .preview-section__page-stack {
+  /* Center each sheet in the viewport, even when a later sheet is wider. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: safe center;
+}
+.fw-content[data-kind="model"] .fw-doc {
+  container-type: size;
+}
+.fw-content[data-kind="model"] :is(.preview-section__body, .preview-section__standard-content, .markdown-body p) {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  max-width: none;
+}
+.fw-content[data-kind="model"] .markdown-body .cerudew-model-viewer {
+  /* The Markdown renderer supplies a document-specific inline height. */
+  display: block;
+  width: 100cqw;
+  height: 100cqh !important;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+}
+.fw-source-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.fw-source-scroll .fw-source {
+  width: max-content;
+  font-size: 12px;
+  line-height: 19px;
+  margin: 0;
+  padding: 10px;
+  overflow: visible;
+  white-space: pre;
+  user-select: text;
+}
+.fw-source code {
+  font: inherit;
+  font-family: ui-monospace, Consolas, monospace;
+}

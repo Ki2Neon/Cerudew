@@ -1,0 +1,16 @@
+[package]
+name = "cerudew-contract"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[features]
+bindings = ["dep:ts-rs"]
+
+[dependencies]
+cerudew-core = { path = "../cerudew-core" }
+serde = { version = "1", features = ["derive"] }
+ts-rs = { version = "=12.0.1", optional = true }
+
+[dev-dependencies]
+serde_json = "1"

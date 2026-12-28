@@ -1,0 +1,36 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+package-lock.json
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+artifacts/
+.vitest/
+test-results/
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+target
+.tmp
+.codex-attachments/
+src-tauri/binaries/cerudew-mcp-*
+src-tauri/pdfium/
+src-tauri/image-models/
+cerudew-cache/models/*.glb

@@ -1,0 +1,12 @@
+[package]
+name = "cerudew-sheets"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cerudew-core = { path = "../cerudew-core" }
+cerudew-contract = { path = "../cerudew-contract" }
+ironcalc_base = "=0.9.1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+regex = "1"

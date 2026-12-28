@@ -1,0 +1,193 @@
+//! Ratio presentation is resolved only once the number of actual targets
+//! is known. Invalid counts leave the normal table or flex markup intact.
+use super::{
+    push_optional_data_attribute, CerudewAlign, CerudewLayout, CerudewParams,
+    CerudewRootDecoration, CerudewSizeValue, CerudewTableLayout, CerudewVerticalAlign,
+};
+use quick_xml::{events::Event, Reader};
+use std::fmt::Write;
+
+/// A direct child's position in its own allocation. This belongs to the
+/// child's box, not to the track list or the text inside the child.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) struct SlotPlacement {
+    pub(super) align: Option<CerudewAlign>,
+    pub(super) valign: Option<CerudewVerticalAlign>,
+}
+
+impl SlotPlacement {
+    pub(super) fn merge(&mut self, other: Self) {
+        self.align = other.align.or(self.align);
+        self.valign = other.valign.or(self.valign);
+    }
+
+    /// Only completed ratio grids consume these properties. An unfinished
+    /// ratio that falls back to flex must not change a child's align-self.
+    pub(super) fn push_rules(self, rules: &mut Vec<String>) {
+        if let Some(x) = self.align {
+            rules.push(format!("--cerudew-slot-x:{}", x.css_position()));
+        }
+        if let Some(y) = self.valign {
+            let position = match y {
+                CerudewVerticalAlign::Top => "start",
+                CerudewVerticalAlign::Center => "center",
+                CerudewVerticalAlign::Bottom => "end",
+            };
+            rules.push(format!("--cerudew-slot-y:{position}"));
+        }
+    }
+}
+
+impl CerudewParams {
+    /// Column count is from the Markdown delimiter row, independent of merges.
+    pub(super) fn table_colgroup(&mut self, columns: usize) -> String {
+        let Some(ratio) = self.ratio.as_ref().filter(|ratio| ratio.len() == columns) else {
+            return String::new();
+        };
+        self.table.layout = Some(CerudewTableLayout::Fixed);
+        if let Some(width) = ratio.fixed_sum() {
+            self.block.width = Some(CerudewSizeValue::Length(width));
+        }
+        let mut html = String::from("<colgroup>");
+        for width in ratio.column_widths() {
+            write!(html, "<col style=\"width:{width}\" />").unwrap();
+        }
+        html.push_str("</colgroup>");
+        html
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct RatioGrid {
+    start: usize,
+    count: usize,
+    wrap: bool,
+    opening: String,
+}
+
+impl RatioGrid {
+    pub(super) fn new(params: &CerudewParams, start: usize) -> Option<Self> {
+        let ratio = params.ratio.as_ref()?;
+        let layout = params.layout.layout?;
+        let wrap = params.layout.wrap == Some(true);
+        let mut style = String::from("display:grid;--cerudew-ratio-shrink:1;");
+        let axis = match layout {
+            CerudewLayout::Row => {
+                // In a bounded row, the tallest paragraph must not take
+                // space from other wrapped rows. Unbounded rows keep their
+                // individual content heights in continuous view.
+                if params.layout.in_ratio_grid
+                    || matches!(&params.block.height, Some(CerudewSizeValue::Length(h)) if h != "auto")
+                {
+                    style.push_str("grid-auto-rows:minmax(0,1fr);");
+                }
+                "columns"
+            }
+            CerudewLayout::Column => {
+                style.push_str("grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);");
+                "rows"
+            }
+        };
+        write!(style, "grid-template-{axis}:{};", ratio.grid_template()).unwrap();
+        if let Some(gap) = &params.layout.gap {
+            write!(style, "gap:calc({gap} * var(--cerudew-ratio-shrink,1));").unwrap();
+        }
+        params.layout.push_grid_alignment(&mut style);
+        if let Some(box_style) = params.block.to_box_style() {
+            style.push_str(&box_style);
+        }
+        let decoration = CerudewRootDecoration {
+            style: Some(style),
+            page_valign: params.page.valign,
+            paper_text: None,
+        };
+        let mut opening = format!(
+            "<div class=\"cerudew-scope{}\" data-cerudew-ratio=\"{}\" data-cerudew-tracks=\"{}\" data-cerudew-static-height=\"{}\"",
+            decoration.class_suffix(),
+            layout.css_direction(),
+            ratio.canonical(),
+            ratio.static_px(),
+        );
+        if matches!(layout, CerudewLayout::Column) && ratio.fixed_sum().is_some() {
+            opening.push_str(" data-cerudew-ratio-fixed=\"true\"");
+        }
+        if wrap {
+            opening.push_str(" data-cerudew-ratio-wrap=\"true\"");
+        }
+        let height = match &params.block.height {
+            Some(CerudewSizeValue::Length(height)) if height != "auto" => Some(height.as_str()),
+            Some(CerudewSizeValue::Fit) if layout == CerudewLayout::Column => Some("fit-content"),
+            _ => None,
+        };
+        push_optional_data_attribute(&mut opening, "data-cerudew-ratio-height", height);
+        opening.push_str(&decoration.data_and_style_attributes());
+        opening.push('>');
+        Some(Self {
+            start,
+            count: ratio.len(),
+            wrap,
+            opening,
+        })
+    }
+
+    /// Keep the ordinary flex opening until the final child closes. The
+    /// emitter can then fall back without dropping partially edited content.
+    pub(super) fn finish(self, html: &mut String) {
+        let Some(items) = html
+            .get(self.start..)
+            .and_then(|scope| scope.split_once('>'))
+            .and_then(|(_, body)| grid_items(body))
+        else {
+            return;
+        };
+        if items.is_empty() || (!self.wrap && items.len() != self.count) {
+            return;
+        }
+        let mut grid = self.opening;
+        for item in items {
+            grid.push_str(
+                "<div class=\"cerudew-ratio-slot\"><div class=\"cerudew-ratio-content\">",
+            );
+            grid.push_str(item);
+            grid.push_str("</div></div>");
+        }
+        html.replace_range(self.start.., &grid);
+    }
+}
+
+/// The emitter has already grouped the source blocks. Slice each root once
+/// without reserializing it. A transparent media paragraph contributes its
+/// entire contents to that same slot, including a surrounding link.
+fn grid_items(body: &str) -> Option<Vec<&str>> {
+    let mut reader = Reader::from_str(body);
+    let mut items = Vec::new();
+    let mut depth: usize = 0;
+    let mut start = 0;
+    let mut transparent = false;
+    loop {
+        let before = reader.buffer_position() as usize;
+        let event = reader.read_event().ok()?;
+        let after = reader.buffer_position() as usize;
+        match event {
+            Event::Start(tag) => {
+                if depth == 0 {
+                    transparent = tag.name().as_ref() == b"p"
+                        && body.get(before..after)?.contains("display:contents");
+                    start = if transparent { after } else { before };
+                }
+                depth += 1;
+            }
+            Event::End(_) => {
+                depth = depth.checked_sub(1)?;
+                if depth == 0 {
+                    let end = if transparent { before } else { after };
+                    items.push(body.get(start..end)?.trim());
+                }
+            }
+            Event::Empty(_) if depth == 0 => items.push(body.get(before..after)?),
+            Event::Eof => return (depth == 0).then_some(items),
+            _ if depth == 0 && !body.get(before..after)?.trim().is_empty() => return None,
+            _ => {}
+        }
+    }
+}

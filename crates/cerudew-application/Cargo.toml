@@ -1,0 +1,10 @@
+[package]
+name = "cerudew-application"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cerudew-core = { path = "../cerudew-core" }
+similar = "2.7"
+thiserror.workspace = true

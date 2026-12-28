@@ -1,0 +1,56 @@
+Cerudew | Datenschutzhinweise
+Deutsch · 2026-12-14 · r3 · Ki2Neon
+
+1. Welche Informationen der Entwickler erhält
+
+Diese Hinweise gelten für die offiziellen Desktop- und Webversionen, die Ki2Neon vertreibt. Du brauchst kein Cerudew-Konto. Du bearbeitest deine Dokumente auf deinem Gerät. Der Editor verwendet keine vom Entwickler betriebenen Analyse- oder Werbedienste und sendet deine Dokumente nicht automatisch an den Entwickler. In der Desktop-App kannst du lokale Inhalte offline bearbeiten und drucken.
+
+Auch bei lokaler Verarbeitung bleiben Kopien auf deinem Gerät. Durch Webhosting, verlinkte Ressourcen, verbundene Werkzeuge und öffentliche Beiträge können andere Personen Informationen erhalten. Einzelheiten dazu findest du weiter unten.
+
+2. Lokale Speicherung und Löschung
+
+Schon bevor du selbst speicherst, kann Cerudew Entwurfstexte, Dateinamen und zuletzt verwendete Pfade, Vorschauen, Einstellungen und importierte Grammatiken automatisch speichern. So kannst du deine Arbeit fortsetzen, Cerudew kann deine Einstellungen wiederherstellen und mehrere Fenster können zusammenarbeiten. Notizen werden automatisch als separate Dateien gespeichert. Ihre Namen können Überschriften erkennen lassen. Alte Entwürfe, eingefügte Medien und konvertierte Modelle können nach dem Schließen eines Fensters erhalten bleiben. Es gibt keine feste Frist für die automatische Löschung.
+
+Sichere alles, was du behalten möchtest, bevor du den Speicher leerst. Deaktiviere die externe API und beende alle Instanzen von Cerudew, auch die App im Infobereich. Lösche auf dem Desktop die Konfiguration und die WebView-Daten von Cerudew. Lösche bei der Webversion die Daten der Website im Browserspeicher. Andere Seiten mit demselben Ursprung können auf denselben Speicher zugreifen. Wenn du ihn leerst, können auch deren Daten und deine ungespeicherte Arbeit verloren gehen.
+
+Prüfe gespeicherte Dokumente, Notizen, Medien, konvertierte Dateien, Exporte, Sicherungskopien und synchronisierte Ordner separat. Der Entwickler kann Dateien, die sich nur auf deinem Gerät befinden, aus der Ferne weder abrufen noch wiederherstellen oder löschen.
+
+3. Wann Verbindungen entstehen
+
+GitHub stellt die Web-App und die Downloads bereit. GitHub Pages protokolliert die IP-Adressen von Besuchern zu Sicherheitszwecken, auch wenn sie nicht angemeldet sind. GitHub verwaltet eigene Protokolle. Dienstleister können Informationen außerhalb deines Landes verarbeiten.
+
+Nur wenn du nach Updates suchst, fragt Cerudew die neueste stabile Version bei api.github.com ab. GitHub erhält deine IP-Adresse und die HTTP-Header. Bei der Abfrage werden keine Dokumentinhalte, Dateinamen, Pfade oder Angaben zur installierten Version übertragen. Updates werden nicht automatisch installiert.
+
+Das interaktive Windows-EXE-Setup prüft kompatible Versionen auf GitHub Pages, wenn das vollständige Modell vorhanden oder ausgewählt ist. Mit Zustimmung lädt es das Modell von Hugging Face und dessen Verteilservern. Diese erhalten IP-Adresse und HTTP-Header. Bilder und Dokumente bleiben auf dem Gerät. Die Freistellung erfolgt offline. Bei der Deinstallation bleibt das Modell erhalten, sofern du die App-Daten nicht löschst.
+
+Bei der Vorschau, beim Drucken, beim Export oder beim Öffnen eines Links können deine IP-Adresse und die angeforderte URL einschließlich Pfad und Abfrageparametern an den jeweiligen Server übermittelt werden. Ressourcen können ohne Klick geladen werden. In der Web-App kann selbst ein relativer Pfad eine Anfrage an den Server auslösen. Nutze für vertrauliche Arbeiten vertrauenswürdige lokale Ressourcen in der Desktop-App und trenne die Netzwerkverbindung.
+
+Unter Windows kann die separat installierte WebView2 Runtime Diagnosedaten an Microsoft senden und sich automatisch aktualisieren. WebView2 enthält Microsoft Defender SmartScreen. Wenn SmartScreen aktiviert ist, erfasst er Informationen und übermittelt sie an Microsoft. Für Browser, Betriebssysteme, Druck- und Cloud-Dienste gelten jeweils eigene Einstellungen und Richtlinien.
+
+4. Externe Werkzeuge und Exporte
+
+Die REST-API der Desktop-App ist standardmäßig deaktiviert. Wenn du sie aktivierst, nimmt sie Verbindungen unter 127.0.0.1 entgegen und kann mit Cerudew erneut starten. Schütze die lokale Datei mit dem Zugriffstoken. Ein lokaler Client mit diesem Token, etwa der MCP-Adapter, kann den Inhalt freigegebener Ordner auflisten und durchsuchen. Er kann dort UTF-8-Textdateien lesen, auch wenn sie nicht im Markdown-Format vorliegen. Er hat Zugriff auf freigegebene Dokumente einschließlich ungespeicherter Änderungen, Pfade und Vorschauen. Er kann Daten an seinen Anbieter weiterleiten. Clients können Änderungen, Umbenennungen und Löschungen vorschlagen. Die Umsetzung eines Vorschlags erfordert eine Genehmigung in Cerudew. Für das Lesen ist keine Genehmigung erforderlich.
+
+Wenn du ein Dokument in einem freigegebenen Ordner speicherst, kann es dadurch zugänglich werden. Selbst wenn du den Ordner aus der Freigabe entfernst, ein Fenster schließt oder das Dokument an einem anderen Ort speicherst, kann eine bestehende Sitzung zugänglich bleiben, einschließlich des neuen Pfads und späterer Änderungen. Um den Zugriff zu beenden, deaktiviere die API und schließe alle Instanzen von Cerudew.
+
+Beim Vorbereiten einer portablen HTML-Datei kann Cerudew externe Ressourcen abrufen und vorübergehend Dateien kopieren, noch bevor du das Speichern bestätigst. Der Export kann Medien und verlinkte Dateien außerhalb des Dokumentordners einbetten. Prüfe ihn vor der Weitergabe. Bereits geteilte Kopien lassen sich weder durch Sperren des Zugriffs noch durch Löschen des Originals zurückholen.
+
+5. Öffentliche Fragen
+
+GitHub Issues ist öffentlich und nur für allgemeine Fragen vorgesehen. Die Nutzung ist freiwillig. Alle können deinen Beitrag und dein öffentliches Profil sehen. Ki2Neon kann deinen Benutzernamen, dein öffentliches Profil und deinen Beitrag nutzen, um Fragen zu beantworten, Probleme zu untersuchen und Cerudew zu pflegen. Veröffentliche dort keine personenbezogenen oder vertraulichen Informationen, Dokumente, Protokolle, Token, Identitätsnachweise oder privaten Anfragen.
+
+Beiträge können auch nach dem Schließen eines Issues öffentlich bleiben. Nutze für dein Konto und deine Beiträge die Bearbeitungs-, Lösch- und Datenschutzfunktionen von GitHub. Kopien können in Benachrichtigungen oder Archiven verbleiben. GitHub beschreibt die eigene Datenverarbeitung in seiner Datenschutzerklärung.
+
+6. Deine Rechte und diese Hinweise
+
+Je nach geltendem Recht kannst du Anspruch auf Auskunft, Berichtigung, Löschung, eine Kopie deiner Daten in einem übertragbaren Format oder Einschränkung der Verarbeitung haben. Außerdem kannst du je nach Rechtslage der Verarbeitung widersprechen, deine Einwilligung widerrufen, wenn die Verarbeitung darauf beruht, oder dich bei einer Aufsichtsbehörde beschweren. Richte Anfragen an die für die jeweilige Verarbeitung verantwortliche Stelle. Diese Fassung nennt keinen vertraulichen Kontaktweg zum Entwickler. Veröffentliche keine persönlichen Angaben auf GitHub Issues. Ein öffentlicher Beitrag ist keine Voraussetzung für die Ausübung deiner Rechte.
+
+Diese Hinweise beschreiben die Version, der sie beiliegen. Weder das Lesen dieser Hinweise noch die Nutzung von Cerudew gilt als Einwilligung in eine Verarbeitung, für die eine gesonderte Einwilligung erforderlich ist. Spätere Überarbeitungen begründen keine rückwirkende Einwilligung.
+
+Öffentliche Fragen
+https://github.com/Ki2Neon/Cerudew/issues
+GitHub
+https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+Microsoft
+https://aka.ms/privacy
+https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen

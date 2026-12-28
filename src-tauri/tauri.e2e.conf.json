@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "com.accou.cerudew.e2e",
+  "build": {
+    "beforeBuildCommand": "pnpm run bundle:e2e",
+    "frontendDist": "../target/e2e/frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "capabilities": [
+        "default",
+        "preview-capture",
+        "help",
+        "presenter",
+        {
+          "identifier": "e2e",
+          "description": "WebDriver access in dedicated e2e builds only",
+          "webviews": ["main", "help-*", "presenter-*", "subwindow-*"],
+          "permissions": ["wdio:default", "wdio-webdriver:default"]
+        }
+      ]
+    }
+  }
+}

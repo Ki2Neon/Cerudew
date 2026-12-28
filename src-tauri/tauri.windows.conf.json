@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "licenseFile": "../public/licenses/windows.txt",
+    "windows": {
+      "nsis": {
+        "compression": "zlib",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/icon.nsh"
+      },
+      "webviewInstallMode": { "type": "skip" }
+    }
+  }
+}

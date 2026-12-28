@@ -1,0 +1,22 @@
+[package]
+name = "cerudew-core"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[lib]
+name = "cerudew_core"
+path = "src/lib.rs"
+
+[dependencies]
+color = "=0.3.3"
+cssparser = "=0.37.0"
+percent-encoding = "2.3"
+pulldown-cmark = "0.13"
+quick-xml = "=0.41.0"
+ropey.workspace = true
+unicode-segmentation = "1"
+unicode-width = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

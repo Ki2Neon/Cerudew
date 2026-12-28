@@ -1,0 +1,150 @@
+.cerudew-color-picker {
+  --checker: repeating-conic-gradient(#c5c8ce 0 25%, #fff 0 50%);
+  position: fixed;
+  z-index: 90;
+  width: 312px;
+  box-sizing: border-box;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 24%);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  user-select: none;
+}
+
+.cerudew-color-picker :is(header, label, button, .cerudew-color-picker__pair) {
+  display: flex;
+  align-items: center;
+}
+
+.cerudew-color-picker :is(header, label) { gap: 8px; }
+.cerudew-color-picker__pair {
+  flex: 0 0 54px;
+  height: 26px;
+  background: var(--checker) 0 0 / 10px 10px;
+  border-radius: 6px;
+  outline: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.cerudew-color-picker__pair span { flex: 1; height: 100%; }
+.cerudew-color-picker :is(input, select, button) {
+  box-sizing: border-box;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  border-radius: 5px;
+  height: 30px;
+  padding: 0 6px;
+}
+
+.cerudew-color-picker select { flex: 1; cursor: pointer; }
+.cerudew-color-picker button {
+  flex: 0 0 28px;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  cursor: pointer;
+}
+
+.cerudew-color-picker button:hover { background: var(--surface-muted); }
+.cerudew-color-picker :is(button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cerudew-color-picker input[aria-invalid="true"] { border-color: var(--danger); }
+.cerudew-color-picker small { font-size: 11px; color: var(--text-soft); line-height: 1.4; text-wrap: balance; }
+.cerudew-color-picker small[role="alert"] { color: var(--danger); }
+.cerudew-color-picker__plane {
+  height: clamp(100px, 21vh, 154px);
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  position: relative;
+  border-radius: 5px;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+}
+
+.cerudew-color-picker__plane span {
+  position: absolute;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0004;
+  transform: translate(-50%, -50%);
+}
+
+.cerudew-color-picker > label { display: grid; grid-template-columns: auto minmax(0,1fr) 42px; }
+.cerudew-color-picker > label > span { min-width: 4em; }
+.cerudew-color-picker output { text-align: right; }
+.cerudew-color-picker input[type="range"] {
+  appearance: none;
+  height: 14px;
+  background-image: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+  background-size: 100% 100%, 10px 10px;
+  border-radius: 7px;
+  border: none;
+  width: 100%;
+  margin: 4px 0;
+  padding: 0;
+  touch-action: none;
+  cursor: pointer;
+  accent-color: var(--focus);
+}
+
+.cerudew-color-picker input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: transparent;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px #0008, inset 0 0 0 1px #0004;
+}
+
+.cerudew-color-picker__channels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cerudew-color-picker__channels label {
+  min-width: 0;
+  gap: 3px;
+  padding: 0 5px;
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-muted);
+}
+
+.cerudew-color-picker__channels input[type="text"] {
+  padding: 0;
+  border: 0;
+  text-align: center;
+  color: var(--text);
+  width: 100%;
+}
+
+.cerudew-color-picker > input[type="text"] { width: 100%; font-family: ui-monospace, monospace; }
+.cerudew-color-picker[data-mobile] { width: 336px; gap: 12px; }
+.cerudew-color-picker[data-mobile] :is(input[type="text"], select, button) { height: 40px; font-size: 16px; }
+.cerudew-color-picker[data-mobile] button { flex-basis: 40px; }
+.cerudew-color-picker[data-mobile] input[type="range"] { height: 20px; border-radius: 10px; margin-block: 6px; }
+.cerudew-color-picker[data-mobile] input[type="range"]::-webkit-slider-thumb { width: 23px; height: 23px; }
+@media (pointer: coarse) {
+  .cm-editor .cm-content button.cm-cerudew-swatch { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+  .cm-editor .cm-content button.cm-cerudew-swatch::after { content: ""; position: absolute; inset: -4px; }
+}

@@ -1,0 +1,41 @@
+Cerudew | Terms of use and warranty notice
+English · 2026-12-13 · r2 · Ki2Neon
+
+1. Scope and license
+
+Ki2Neon offers the official desktop and web versions of Cerudew free of charge. The MIT License in cerudew.txt governs the original software and documentation. It permits commercial use, copying, modification and redistribution. Include the copyright and permission notices in all copies or substantial portions. These terms do not change the license or add conditions to it.
+
+You retain your rights in your documents. Using Cerudew alone grants the developer no rights to publish your work.
+
+2. No additional warranty or service commitment
+
+Cerudew is under development. Subject to section 3, the MIT warranty disclaimer applies. The software is provided as is. The developer gives no additional guarantee of accuracy, security, compatibility, fitness for a particular purpose, uninterrupted availability or preservation of data.
+
+Unless required by law or separately agreed, the developer has no obligation to maintain the web service, continue distribution, provide updates or fixes, answer questions, back up data or recover files. A voluntary response or fix does not promise ongoing support.
+
+3. Liability and protected rights
+
+Mandatory law takes priority. These terms preserve consumer rights and all remedies and liabilities that cannot be waived, including mandatory product liability. They do not limit liability for fraud, intent or gross negligence by the developer, representatives or employees, or for death or harm to the body or health.
+
+Subject to those protections, the MIT exclusion of liability for authors and copyright holders applies to the extent lawful. These terms create no additional liability. They impose no duty on you to indemnify the developer or Microsoft.
+
+If you act in a business capacity and do not qualify as a consumer, the following limit applies only where legally effective and only to the developer’s ordinary negligence. If liability remains despite the MIT exclusion, damages are limited to loss typical of the use in question and reasonably foreseeable at the time of agreement. Indirect loss, lost profit and business interruption are excluded only to the extent they fall outside that scope. This limit does not apply to consumers.
+
+4. Protect your work
+
+Bugs, changes to fonts or software, third-party modifications and external tools can cause data loss, unintended disclosure or differences between preview, print and export. Keep independent backups. Check the output before relying on it. Autosave is not a backup.
+
+Use trusted documents and resources. Remote content can load without a click. Portable HTML may contain linked files outside the document folder. Check the files, permissions and confidential information before sharing. Review the folders you expose to external tools and any changes they propose.
+
+5. Third-party material and services
+
+Check that you have the rights needed to use and distribute your content. The MIT License for Cerudew does not grant rights to third-party material. Libraries, icons and other components have their own terms in the bundled notices. The developer does not control third-party services or independently modified versions and gives no warranty for them.
+
+Windows requires a separately installed Microsoft Edge WebView2 Runtime under Microsoft’s terms. Cerudew does not distribute the Runtime. See rust.txt for the separate SDK loader notice. See privacy-en.txt for storage, connections and your choices.
+
+6. Versions and questions
+
+This edition applies to the version it accompanies. Later revisions do not retroactively change rights already granted. Choosing a language does not select governing law or a court. These terms impose neither exclusive jurisdiction nor compulsory arbitration. If a provision is invalid, the law determines the effect on the remaining provisions.
+
+GitHub Issues is public and for general questions only. Do not include personal data or files.
+https://github.com/Ki2Neon/Cerudew/issues

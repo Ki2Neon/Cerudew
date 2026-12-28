@@ -1,0 +1,417 @@
+//! Ratio tracks belong to one container. A table nested in a grid has two
+//! independent targets, even when the insertion point is in a table cell.
+use super::*;
+use crate::cerudew_ratio::Ratio;
+
+/// Editing a layout changes its tracks. Creating one consumes the direct
+/// body slots in a physical line range. Inserting a grid always creates one.
+pub(super) enum LayoutTarget<'a> {
+    Existing(&'a Layer),
+    New(Range<usize>),
+}
+
+#[derive(Debug, Clone)]
+pub struct RatioTarget {
+    pub value: Option<String>,
+    pub source: &'static str,
+    pub count: usize,
+    pub direction: Option<String>,
+    pub wrap: bool,
+}
+
+#[derive(Debug)]
+pub struct RatioWarning {
+    pub start: usize,
+    pub end: usize,
+    pub expected: usize,
+    pub actual: usize,
+}
+
+impl RatioTarget {
+    pub fn equal_value(count: usize) -> String {
+        vec!["1"; count].join(":")
+    }
+
+    fn new(layer: Option<&Layer>, count: usize, layout: bool) -> Self {
+        let style = |key: &str| layer.and_then(|l| l.styles.get(key));
+        Self {
+            value: style("ratio").map(|s| s.0.replace(',', ":")),
+            source: style("ratio").map_or("default", |s| s.1),
+            count,
+            direction: style("layout").filter(|_| layout).map(|s| s.0.clone()),
+            wrap: layout && style("wrap").is_some_and(|s| s.0 == "true"),
+        }
+    }
+}
+
+impl FormatDocument {
+    /// Text-only scopes are transparent in the rendered tree. Count the
+    /// renderer's wrappers once per revision, never on every cursor move.
+    pub(super) fn index_layout_counts(&mut self) {
+        for layer in &self.layers {
+            let marker = layer.marker;
+            let m = &self.markers[marker];
+            if m.kind != Kind::Open
+                || m.inline
+                || !self.blocks.opens(m.line)
+                || !["layout", "gap", "wrap"]
+                    .iter()
+                    .any(|&key| layer.styles.contains_key(key))
+            {
+                continue;
+            }
+            let end = m.pair.map_or(self.lines.len(), |j| self.markers[j].line);
+            self.layout_counts
+                .insert(marker, self.slot_count(m.last_line + 1, end));
+        }
+    }
+
+    /// `pos` is the UTF-16 offset immediately after a new key, before its colon.
+    /// Resolve the directive being edited, never an enclosing layout at the caret.
+    pub fn ratio_default_at(&self, pos: usize) -> Option<String> {
+        let at = self.byte(pos).ok()?;
+        let marker = &self.markers[self.lines[self.line(at)].marker?];
+        let offset = at.checked_sub(marker.args)?;
+        let body = parse_cerudew_comment_body(&self.text[marker.span.clone()])?;
+        let mut args = super::super::cerudew_scope_body(body).0.to_owned();
+        if offset > args.len() {
+            return None;
+        }
+        // Without the colon, "layout:row ratio" is still one unfinished value.
+        // Parse the pending keystroke to exclude literals, comments and old values.
+        args.insert(offset, ':');
+        let parsed = crate::parse_cerudew_directive(&args);
+        if !parsed.active(&args).any(|(node, value)| {
+            node.name.end == offset && canonical_name(&node.key) == "ratio" && value.is_empty()
+        }) {
+            return None;
+        }
+        let target = self.group_end(marker);
+        let first = self.chain(target.line).start;
+        if self.lines[first..=target.line]
+            .iter()
+            .filter_map(|line| line.marker)
+            .any(|index| self.markers[index].has("ratio"))
+        {
+            return None;
+        }
+        let count = match target.kind {
+            Kind::Single => *self.table_columns.get(&self.target_line(target.line))?,
+            Kind::Open => {
+                let end = target
+                    .pair
+                    .map_or(self.lines.len(), |i| self.markers[i].line);
+                self.slot_count(target.last_line + 1, end)
+            }
+            Kind::Close | Kind::Define => return None,
+        };
+        (count > 0).then(|| RatioTarget::equal_value(count))
+    }
+
+    pub(super) fn table_ratio(&self, pos: usize) -> Option<RatioTarget> {
+        let line = self.target_line(self.line(pos));
+        let count = *self.table_columns.get(&line)?;
+        let layer = self.layers_at(self.lines[line].start).rev().find(|l| {
+            let marker = &self.markers[l.marker];
+            marker.kind == Kind::Single && !marker.inline && l.styles.contains_key("ratio")
+        });
+        Some(RatioTarget::new(layer, count, false))
+    }
+
+    fn slot_count(&self, line: usize, end: usize) -> usize {
+        self.blocks.slots(line..end).count()
+    }
+
+    pub(super) fn visit_slots(&self, line: usize, end: usize, mut visit: impl FnMut(Range<usize>)) {
+        for block in self.blocks.slots(line..end) {
+            visit(self.lines[block.first].start..self.lines[block.last].end);
+        }
+    }
+
+    pub(super) fn selected_lines(&self, selection: &Range<usize>) -> Range<usize> {
+        let first = self.line(selection.start);
+        let last = self.line(selection.end.saturating_sub(1).max(selection.start));
+        first..last + 1
+    }
+
+    pub(super) fn layout_target(&self, selection: &Range<usize>) -> LayoutTarget<'_> {
+        let lines = self.selected_lines(selection);
+        let owner = |n| self.blocks.running_at(n).map(|b| b.marker);
+        let selected_owner = owner(lines.start);
+        if let Some(layer) = self.layers_at(selection.start).rev().find(|l| {
+            let m = &self.markers[l.marker];
+            self.layout_counts.contains_key(&l.marker)
+                && owner(m.line) == selected_owner
+                && m.pair
+                    .is_none_or(|p| lines.end <= self.markers[p].last_line + 1)
+        }) {
+            return LayoutTarget::Existing(layer);
+        }
+        let body = self.blocks.layout_lines(lines);
+        // Edge definitions can hide the opening marker at the selection's
+        // original start. Never overwrite this grid with its parent slot count.
+        if !body.is_empty() {
+            let start = self.lines[body.start].start;
+            if let Some(layer) = self.layers_at(start).rev().find(|l| {
+                let m = &self.markers[l.marker];
+                self.layout_counts.contains_key(&l.marker)
+                    && self.chain(m.line).start == body.start
+                    && m.pair
+                        .is_some_and(|p| self.markers[p].last_line + 1 == body.end)
+            }) {
+                return LayoutTarget::Existing(layer);
+            }
+        }
+        LayoutTarget::New(body)
+    }
+
+    pub(super) fn layout_ratio(&self, selection: &Range<usize>) -> RatioTarget {
+        match self.layout_target(selection) {
+            LayoutTarget::Existing(l) => {
+                RatioTarget::new(Some(l), self.layout_counts[&l.marker], true)
+            }
+            LayoutTarget::New(lines) => {
+                RatioTarget::new(None, self.blocks.slots(lines).count(), true)
+            }
+        }
+    }
+
+    pub fn ratio_warnings(&self) -> Vec<RatioWarning> {
+        let mut warnings = vec![];
+        for layer in &self.layers {
+            let Some((ratio, source)) = layer.styles.get("ratio") else {
+                continue;
+            };
+            let m = &self.markers[layer.marker];
+            if m.inline {
+                continue;
+            }
+            let expected = match m.kind {
+                Kind::Open
+                    if layer.styles.contains_key("layout")
+                        && layer.styles.get("wrap").is_none_or(|s| s.0 != "true") =>
+                {
+                    let Some(&count) = self.layout_counts.get(&layer.marker) else {
+                        continue;
+                    };
+                    count
+                }
+                Kind::Single => {
+                    let Some(count) = self.table_columns.get(&self.target_line(m.line)) else {
+                        continue;
+                    };
+                    *count
+                }
+                _ => continue,
+            };
+            let Some(tracks) = Ratio::parse(ratio) else {
+                continue;
+            };
+            if expected == tracks.len() {
+                continue;
+            }
+            let key = if *source == "preset" { "use" } else { "ratio" };
+            let start = self.chain(m.line).start;
+            if let Some(token) = self.markers[..=layer.marker]
+                .iter()
+                .rev()
+                .take_while(|item| item.line >= start)
+                .flat_map(|item| item.tokens.iter().rev())
+                .find(|t| t.key == key)
+            {
+                warnings.push(RatioWarning {
+                    start: self.utf16(token.span.start),
+                    end: self.utf16(token.span.end),
+                    expected,
+                    actual: tracks.len(),
+                });
+            }
+        }
+        warnings
+    }
+
+    /// The new order lists source column indices. Added columns start with
+    /// weight one. Never rewrite a preset or repair malformed input implicitly.
+    pub fn edit_table_columns(
+        &self,
+        ranges: &[FormatRange],
+        main: usize,
+        columns: &[Option<usize>],
+    ) -> Result<FormatEdit, &'static str> {
+        let selections = self.selections(ranges)?;
+        let pos = selections.get(main).ok_or("主選択が不正")?.start;
+        let unchanged = || {
+            Ok(FormatEdit {
+                changes: vec![],
+                ranges: ranges.to_vec(),
+                applied: None,
+            })
+        };
+        let Some(target) = self.table_ratio(pos) else {
+            return unchanged();
+        };
+        if target.source != "direct" || ranges.len() != 1 || columns.is_empty() {
+            return unchanged();
+        }
+        let Some(raw) = target.value else {
+            return unchanged();
+        };
+        let tracks: Vec<_> = raw.split(':').map(str::trim).collect();
+        if tracks.len() != target.count || columns.iter().flatten().any(|&i| i >= tracks.len()) {
+            return unchanged();
+        }
+        let next = columns
+            .iter()
+            .map(|c| c.map_or("1", |i| tracks[i]))
+            .collect::<Vec<_>>()
+            .join(":");
+        if next == raw {
+            return unchanged();
+        }
+        self.edit(
+            ranges,
+            main,
+            FormatAction::TableColumns,
+            FormatScope::Block,
+            Values::from([("ratio".into(), next)]),
+            vec![],
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn default_at_caret(source: &str) -> Option<String> {
+        let (before, after) = source.split_once('¦').unwrap();
+        FormatDocument::new(format!("{before}{after}"))
+            .ratio_default_at(before.encode_utf16().count())
+    }
+
+    #[test]
+    fn ratio_default_uses_the_local_table_or_direct_layout_items() {
+        let table = "| A | B | C |\r\n| - | - | - |";
+        for key in ["ratio¦", "width:50% ratio¦"] {
+            let source = format!(
+                "📄\r\n<!-- c {{ layout:row ratio:2:3 -->\r\n<!-- c {key} -->\r\n<!-- c color:red -->\r\n{table}\r\n\r\nB\r\n<!-- }} -->"
+            );
+            assert_eq!(default_at_caret(&source).as_deref(), Some("1:1:1"), "{key}");
+        }
+        for key in ["ratio¦", "layout:row ratio¦", "layout:col ratio¦"] {
+            let source = format!(
+                "<!-- c {{ {key} -->\n![](a)\n\n![](b)\n\n<!-- c {{ layout:row -->\nA\n\nB\n<!-- }} -->\n<!-- }} -->\nOutside"
+            );
+            assert_eq!(default_at_caret(&source).as_deref(), Some("1:1:1"), "{key}");
+        }
+        assert_eq!(
+            default_at_caret("<!-- c ratio¦ -->\n<!-- c { layout:col -->\nA\n\nB").as_deref(),
+            Some("1:1")
+        );
+    }
+
+    #[test]
+    fn ratio_default_skips_existing_fields_literals_and_unknown_targets() {
+        for key in [
+            "ratio¦:1:2",
+            "ratio¦ 1:2",
+            "ratio:2:1 ratio¦",
+            "/* ratio¦ */",
+            "// ratio¦",
+            "font_family:\"ratio¦\"",
+            "font(ratio¦)",
+            "layout:col(ratio¦)",
+            "layout_ratio¦",
+            "table(ratio¦)",
+            "table_ratio¦",
+            "define:cols ratio¦",
+        ] {
+            let source = format!("<!-- c {key} -->\n| A | B |\n| - | - |");
+            assert_eq!(default_at_caret(&source), None, "{key}");
+        }
+        for source in [
+            "<!-- c ratio¦ -->\nText",
+            "<!-- c { layout:row ratio¦ -->\n<!-- } -->",
+            "<!-- c ratio:2:1 -->\n<!-- c ratio¦ -->\n| A | B |\n| - | - |",
+            "```md\n<!-- c ratio¦ -->\n| A | B |\n| - | - |\n```",
+        ] {
+            assert_eq!(default_at_caret(source), None, "{source}");
+        }
+    }
+
+    #[test]
+    fn implicit_row_counts_direct_rendered_items_only() {
+        let s = "<!-- c { ratio:1,1,1 -->\n<!-- c { color:blue -->\nA\n\nB\n<!-- } -->\n\n<!-- c { layout:col ratio:1,2 -->\n![](a)\n\n![](b)\n<!-- } -->\n<!-- } -->";
+        let doc = FormatDocument::new(s.to_owned());
+        let layout = doc.layout_ratio(&(0..0));
+        assert_eq!(layout.direction.as_deref(), Some("row"));
+        assert_eq!(layout.count, 3);
+        assert!(doc.ratio_warnings().is_empty());
+        let html = crate::render_markdown_preview(s).html;
+        assert_eq!(
+            html.matches("class=\"cerudew-ratio-slot\"").count(),
+            5,
+            "{html}"
+        );
+    }
+
+    #[test]
+    fn only_blank_lines_split_media_and_captions() {
+        for (body, count) in [
+            ("![](a)\n![](b)", 1),
+            ("![](a) ![](b)", 1),
+            ("![](a)\n  \t\n![](b)", 2),
+            ("![](a)\ncaption", 1),
+            ("![](a) ![](b)\ncaption", 1),
+        ] {
+            let s = format!("<!-- c {{ layout:row ratio:1,2 -->\n{body}\n<!-- }} -->");
+            let doc = FormatDocument::new(s);
+            assert_eq!(doc.layout_ratio(&(0..0)).count, count, "{body}");
+        }
+    }
+
+    #[test]
+    fn warning_in_a_chain_uses_utf16_and_ignores_wrapped_groups() {
+        let s = "😀\r\n<!-- c { layout:col ratio:1 wrap:true -->\r\nA\r\n\r\n<!-- c ratio:1,2,3 -->\r\n<!-- c color:blue -->\r\n| A | B |\r\n| --- | --- |\r\n<!-- } -->";
+        let doc = FormatDocument::new(s.to_owned());
+        let warnings = doc.ratio_warnings();
+        assert_eq!(warnings.len(), 1);
+        let w = &warnings[0];
+        assert_eq!((w.expected, w.actual), (2, 3));
+        assert_eq!(
+            &s[doc.byte(w.start).unwrap()..doc.byte(w.end).unwrap()],
+            "ratio:1,2,3"
+        );
+        let at = doc.utf16(s.find("| A").unwrap());
+        let edit = doc
+            .edit_table_columns(
+                &[FormatRange {
+                    anchor: at,
+                    head: at,
+                }],
+                0,
+                &[Some(1), None, Some(0)],
+            )
+            .unwrap();
+        assert!(edit.changes.is_empty());
+    }
+
+    #[test]
+    fn table_without_local_ratio_never_edits_its_layout() {
+        let s = "<!-- c { layout:row ratio:3,1 -->\n| A | B |\n| --- | --- |\n\nB\n<!-- } -->";
+        let doc = FormatDocument::new(s.to_owned());
+        let at = doc.utf16(s.find("| A").unwrap());
+        let ranges = [FormatRange {
+            anchor: at,
+            head: at,
+        }];
+        let state = doc.inspect(&ranges, 0).unwrap();
+        assert_eq!(state.ratio_layout.value.as_deref(), Some("3:1"));
+        assert!(state.ratio_table.unwrap().value.is_none());
+        assert!(doc
+            .edit_table_columns(&ranges, 0, &[Some(1), Some(0)])
+            .unwrap()
+            .changes
+            .is_empty());
+    }
+}

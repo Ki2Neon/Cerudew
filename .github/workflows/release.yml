@@ -1,0 +1,507 @@
+name: Release Cerudew
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to retry from the default branch"
+        required: true
+        type: string
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+env:
+  WIX_SOURCE_FILE: wix3-3.14.1-source.zip
+  WIX_SOURCE_SHA256: 3cc4bdaca8070042a182675b047882211d042f35139efcb0eeac35eeb81bf9d3
+  EXCLUDED_ASSET_PATTERN: '\.AppImage($|\.)|with[-_.]?webview2|MicrosoftEdgeWebView2'
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-release:
+    if: github.event_name == 'workflow_dispatch' || github.event.created
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.release.outputs.id }}
+      tag: ${{ steps.source.outputs.tag }}
+      object: ${{ steps.source.outputs.object }}
+      commit: ${{ steps.source.outputs.commit }}
+      digest: ${{ steps.source.outputs.digest }}
+      web: ${{ steps.web.outputs.artifact-id }}
+      pages: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Verify release revision, notes and matching Graphviz source
+        id: source
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          CREATED: ${{ github.event.created }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid release tag"; exit 1; }
+          REF="refs/tags/$RELEASE_TAG"
+          OBJECT="$(git rev-parse --verify "$REF")"
+          COMMIT="$(git rev-parse --verify "$REF^{commit}")"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$CREATED" == true && "$COMMIT" == "$(git rev-parse --verify "$GITHUB_SHA^{commit}")" ]] ||
+              { echo "::error::Refusing a changed release tag"; exit 1; }
+          else
+            # Never execute an older tag's installer builder under a newer release policy.
+            [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]] ||
+              { echo "::error::Run manual releases from the default branch"; exit 1; }
+            # A corrected archive check may be applied to an immutable tag.
+            # Never substitute application sources, build scripts or settings.
+            if ! git diff --quiet "$GITHUB_SHA" "$COMMIT" -- .github/workflows/release.yml tools/verify-windows-installers.mjs; then
+              git diff --quiet "$GITHUB_SHA" "$COMMIT" -- . \
+                ':(exclude).github/workflows/release.yml' \
+                ':(exclude)tools/verify-windows-installers.mjs' \
+                ':(exclude)tests/unit/windows-installers.test.mjs' ||
+                { echo "::error::Verifier-only recovery requires identical release inputs"; exit 1; }
+            else
+              git diff --quiet "$GITHUB_SHA" "$COMMIT" -- tools/build-windows.mjs \
+                src-tauri/tauri.windows.conf.json src-tauri/tauri.webview2.conf.json ||
+                { echo "::error::The tag uses a different Windows packaging policy"; exit 1; }
+            fi
+          fi
+
+          # Dispatch and push must both use the reviewed tree, including its source pins.
+          git switch --detach "$COMMIT"
+          if [[ ! -f tools/check-licenses.mjs || ! -f tools/licenses/rust-stdlib.json || ! -f public/licenses/index.json ]]; then
+            echo "::error::Release tag predates the license checks"
+            exit 1
+          fi
+          jq -e '.dependencies["@plantuml/core"] == "1.2026.6"' package.json >/dev/null ||
+            { echo "::error::Review the Graphviz source for this PlantUML version"; exit 1; }
+          jq -e '.scripts["build:windows"] == "node tools/build-windows.mjs"' package.json >/dev/null
+          if [[ -e src-tauri/tauri.webview2.conf.json ]] ||
+             ! jq -e '.bundle.windows.webviewInstallMode.type == "skip"' src-tauri/tauri.windows.conf.json >/dev/null; then
+            echo "::error::The release must use the system WebView2 runtime"
+            exit 1
+          fi
+          node tools/release-changelog.mjs "$RELEASE_TAG" > "$RUNNER_TEMP/notes.md"
+          printf '\n<!-- cerudew-source %s %s -->' "$OBJECT" "$COMMIT" >> "$RUNNER_TEMP/notes.md"
+          node tools/check-npm-licenses.mjs --graphviz-source "$RUNNER_TEMP/source"
+          HASH="$(sha256sum "$RUNNER_TEMP/source/graphviz-14.1.1.tar.gz")"
+          echo "digest=sha256:${HASH%% *}" >> "$GITHUB_OUTPUT"
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "object=$OBJECT" >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+
+      - name: Attach source once to a new or matching draft
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.source.outputs.tag }}
+          OBJECT: ${{ steps.source.outputs.object }}
+          COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$OBJECT"
+          if ! META="$(gh release view "$RELEASE_TAG" --json databaseId,isDraft,body,assets 2>"$RUNNER_TEMP/lookup.log")"; then
+            grep -Fq 'release not found' "$RUNNER_TEMP/lookup.log" || { cat "$RUNNER_TEMP/lookup.log" >&2; exit 1; }
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "Cerudew $RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
+            META="$(gh release view "$RELEASE_TAG" --json databaseId,isDraft,body,assets)"
+          fi
+          jq -e --arg marker "<!-- cerudew-source $OBJECT $COMMIT -->" --arg win "Cerudew_${RELEASE_TAG#v}_x64-no-webview2" \
+            '[$win + "-setup.exe", $win + ".msi"] as $windows |
+             .isDraft and (.body | endswith($marker)) and
+             all(.assets[] | select(.name == $ENV.WIX_SOURCE_FILE); .digest == ("sha256:" + $ENV.WIX_SOURCE_SHA256)) and
+             all(.assets[]; .name | test($ENV.EXCLUDED_ASSET_PATTERN; "i") | not) and
+             (([.assets[].name | select(test("\\.(exe|msi)($|\\.)"; "i"))] - $windows) | length == 0)' <<<"$META" >/dev/null ||
+            { echo "::error::Draft revision, publication state or existing assets failed verification"; exit 1; }
+          ARCHIVE=graphviz-14.1.1.tar.gz
+          if ! jq -e --arg name "$ARCHIVE" 'any(.assets[]; .name == $name)' <<<"$META" >/dev/null; then
+            gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/source/$ARCHIVE"
+          fi
+          gh release download "$RELEASE_TAG" --pattern "$ARCHIVE" --dir "$RUNNER_TEMP/verified"
+          cmp "$RUNNER_TEMP/source/$ARCHIVE" "$RUNNER_TEMP/verified/$ARCHIVE"
+          ID="$(jq -er .databaseId <<<"$META")"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@1.94.1
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          key: release-web
+          workspaces: ". -> target"
+
+      - name: Build the production frontend once for all targets
+        env:
+          CERUDEW_WASM_TARGET_DIR: ${{ github.workspace }}/target
+          VITE_CERUDEW_E2E: "0"
+        run: |
+          set -euo pipefail
+          node tools/check-rust-licenses.mjs --verify-toolchain
+          cargo install wasm-pack --version 0.14.0 --locked
+          pnpm install --frozen-lockfile
+          pnpm run build:wasm
+          pnpm run bundle:web
+
+      - name: Save desktop frontend before adding the Pages-only source archive
+        id: web
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-web-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Include verified Graphviz source and the model catalogue on Pages
+        run: |
+          cp "$RUNNER_TEMP/verified/graphviz-14.1.1.tar.gz" dist/licenses/
+          mkdir -p dist/models
+          cp crates/cerudew-image/models/birefnet-v1.json dist/models/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: dist/
+          retention-days: 7
+
+  publish-tauri:
+    name: Build ${{ matrix.label }}
+    needs: prepare-release
+    runs-on: ${{ matrix.platform }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            platform: windows-latest
+            target: x86_64-pc-windows-msvc
+
+          - label: macOS Apple Silicon
+            platform: macos-latest
+            target: aarch64-apple-darwin
+
+          - label: macOS Intel
+            platform: macos-latest
+            target: x86_64-apple-darwin
+
+          - label: Linux x64
+            platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            # Only packages that use the system's GTK and WebKitGTK.
+            args: --bundles deb,rpm
+
+    steps:
+      - name: Checkout verified commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare-release.outputs.commit }}
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && matrix.platform == 'windows-latest' && '0' || '1' }}
+          persist-credentials: false
+
+      - name: Use the verified archive checker on manual Windows retries
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git restore --source="$GITHUB_SHA" --worktree -- tools/verify-windows-installers.mjs
+          git diff --exit-code "$GITHUB_SHA" -- tools/verify-windows-installers.mjs
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            rpm \
+            libarchive-tools \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install the reviewed Rust toolchain
+        uses: dtolnay/rust-toolchain@1.94.1
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Verify the Rust standard library notices
+        # build:windows performs this check before it builds the application.
+        if: runner.os != 'Windows'
+        run: node tools/check-rust-licenses.mjs --verify-toolchain
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Install Tauri CLI and distribution verification dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore the verified desktop frontend
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.prepare-release.outputs.web }}
+          merge-multiple: true
+          path: dist/
+          digest-mismatch: error
+
+      - name: Use the checked tag and build only the target-specific sidecar before Tauri
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test ! -e dist/licenses/graphviz-14.1.1.tar.gz
+          printf '{"version":"%s","build":{"beforeBuildCommand":"pnpm run build:mcp-sidecar"}}\n' "${RELEASE_TAG#v}" > src-tauri/tauri.ci.conf.json
+          echo "CERUDEW_RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+
+      - name: Build Windows installers for the system WebView2 runtime
+        if: runner.os == 'Windows'
+        env:
+          CERUDEW_MCP_TARGET: ${{ matrix.target }}
+        run: pnpm run build:windows --target ${{ matrix.target }} --config src-tauri/tauri.ci.conf.json
+
+      - name: Build Tauri app without uploading
+        if: runner.os != 'Windows'
+        id: build
+        uses: tauri-apps/tauri-action@v0
+        env:
+          CERUDEW_MCP_TARGET: ${{ matrix.target }}
+        with:
+          tauriScript: pnpm tauri
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.ci.conf.json ${{ matrix.args }}
+
+      - name: Check the distribution after packaging
+        run: node tools/check-licenses.mjs --dist dist
+
+      - name: Verify the bundled PDFium architecture on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          library="target/$TARGET/release/bundle/macos/Cerudew.app/Contents/Resources/pdfium/libpdfium.dylib"
+          case "$TARGET" in
+            aarch64-apple-darwin) arch=arm64 ;;
+            x86_64-apple-darwin) arch=x86_64 ;;
+            *) exit 1 ;;
+          esac
+          lipo "$library" -verify_arch "$arch"
+          cmp src-tauri/image-models/birefnet-lite.zlib "$(dirname "$library")/../image-models/birefnet-lite.zlib"
+
+      - name: Verify the pinned PDFium library and system dependencies on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          ARTIFACTS: ${{ steps.build.outputs.artifactPaths }}
+        run: |
+          set -euo pipefail
+          jq -er '.[] | select(endswith(".deb") or endswith(".rpm"))' <<<"$ARTIFACTS" > "$RUNNER_TEMP/packages"
+          while IFS= read -r package; do
+            case "$package" in
+              *.deb) dpkg-deb --fsys-tarfile "$package" | tar -tf - > "$RUNNER_TEMP/contents" ;;
+              *.rpm) rpm -K "$package" && rpm -qpl "$package" > "$RUNNER_TEMP/contents" || exit 1 ;;
+            esac
+            # The executable uses the Cargo name. The resource directory uses productName.
+            grep -Eq '/bin/cerudew$' "$RUNNER_TEMP/contents"
+            pdfium='^(\./|/)?usr/lib/Cerudew/pdfium/libpdfium\.so$'
+            test "$(grep -Ec "$pdfium" "$RUNNER_TEMP/contents")" -eq 1
+            member="$(grep -E "$pdfium" "$RUNNER_TEMP/contents")"
+            case "$package" in
+              *.deb) dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$member" > "$RUNNER_TEMP/pdfium.so" ;;
+              *.rpm) bsdtar -xOf "$package" ".$member" > "$RUNNER_TEMP/pdfium.so" ;;
+            esac
+            echo "2132a56ef078b6f27ba38849ac7ea13cac80f808e9f054dc5a8450075397a393  $RUNNER_TEMP/pdfium.so" | sha256sum -c -
+            models='^(\./|/)?usr/lib/Cerudew/image-models/birefnet-lite\.zlib$'
+            test "$(grep -Ec "$models" "$RUNNER_TEMP/contents")" -eq 1
+            member="$(grep -E "$models" "$RUNNER_TEMP/contents")"
+            case "$package" in
+              *.deb) dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$member" > "$RUNNER_TEMP/lite.zlib" ;;
+              *.rpm) bsdtar -xOf "$package" ".$member" > "$RUNNER_TEMP/lite.zlib" ;;
+            esac
+            cmp src-tauri/image-models/birefnet-lite.zlib "$RUNNER_TEMP/lite.zlib"
+            if grep -Ev "$pdfium" "$RUNNER_TEMP/contents" | grep -Ei '\.so(\.|$)|/WebKit[^/]*Process$|\.AppImage$'; then
+              echo "::error::Review newly bundled Linux runtime files before distribution"
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/packages"
+
+      - name: Recheck tag, draft and source archives before uploading bundles
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
+          OBJECT: ${{ needs.prepare-release.outputs.object }}
+          COMMIT: ${{ needs.prepare-release.outputs.commit }}
+          RELEASE_ID: ${{ needs.prepare-release.outputs.id }}
+          DIGEST: ${{ needs.prepare-release.outputs.digest }}
+          ARTIFACTS: ${{ steps.build.outputs.artifactPaths }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          $revision = gh api "repos/$env:GH_REPO/git/ref/tags/$env:TAG" --jq .object.sha
+          if ($LASTEXITCODE -ne 0 -or $revision -cne $env:OBJECT) { throw "Release tag changed" }
+          $draft = gh release view $env:TAG --json "databaseId,isDraft,body,assets" | ConvertFrom-Json
+          $marker = "<!-- cerudew-source $env:OBJECT $env:COMMIT -->"
+          if ($LASTEXITCODE -ne 0 -or !$draft.isDraft -or $draft.databaseId -ne $env:RELEASE_ID -or !$draft.body.EndsWith($marker)) {
+            throw "Release is no longer the verified draft"
+          }
+          $source = @($draft.assets | Where-Object name -CEQ "graphviz-14.1.1.tar.gz")
+          if ($source.Count -ne 1 -or $source[0].digest -cne $env:DIGEST) { throw "Graphviz source missing or changed" }
+          $prefix = "Cerudew_$($env:TAG.Substring(1))_x64-no-webview2"
+          $windows = @("$prefix-setup.exe", "$prefix.msi")
+          if ($draft.assets.name -match $env:EXCLUDED_ASSET_PATTERN -or
+              ($draft.assets.name -match '\.(exe|msi)($|\.)' | Where-Object { $_ -cnotin $windows })) {
+            throw "Draft contains a prohibited release asset"
+          }
+
+          if ($env:TARGET -eq "x86_64-pc-windows-msvc") {
+            $paths = foreach ($name in $windows) { Join-Path "artifacts/windows" $name }
+            if ((Get-ChildItem -LiteralPath "artifacts/windows" -File).Name -match $env:EXCLUDED_ASSET_PATTERN) {
+              throw "Unexpected runtime bundle in the Windows output directory"
+            }
+          } else {
+            # tauri-action reports the app directory before it creates its tarball.
+            $paths = ($env:ARTIFACTS | ConvertFrom-Json) -creplace '\.app$', '.app.tar.gz'
+          }
+          if ($env:TARGET -eq "x86_64-unknown-linux-gnu") {
+            if ($paths -cnotmatch '\.(deb|rpm)(\.sig)?$' -or !($paths -cmatch '\.deb$') -or !($paths -cmatch '\.rpm$')) {
+              throw "Only Debian and RPM packages are allowed and both are required"
+            }
+          }
+          $files = @(foreach ($path in ($paths | Sort-Object -Unique)) {
+            if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing bundle $path" }
+            if ((Split-Path -Leaf $path) -match $env:EXCLUDED_ASSET_PATTERN) { throw "Prohibited release asset $path" }
+            if ($path -cmatch '\.app\.tar\.gz(?:\.sig)?$') {
+              $arch = if ($env:TARGET.StartsWith("aarch64")) { "aarch64" } else { "x64" }
+              $archive = $path -creplace '\.app\.tar\.gz', "_$arch.app.tar.gz"
+              Move-Item -LiteralPath $path -Destination $archive
+              $archive
+            } elseif ($env:TARGET -eq "x86_64-pc-windows-msvc" -or $path -cmatch '\.(dmg|rpm|deb)(?:\.sig)?$') {
+              $path
+            } else {
+              throw "Unexpected release asset $path"
+            }
+          })
+          if (!$files) { throw "No Tauri bundles found" }
+          if ($env:TARGET -eq "x86_64-pc-windows-msvc") {
+            $wix = Join-Path "artifacts/windows" $env:WIX_SOURCE_FILE
+            if ((Get-FileHash -LiteralPath $wix -Algorithm SHA256).Hash -ne $env:WIX_SOURCE_SHA256) {
+              throw "WiX source archive missing or changed"
+            }
+            # Attach WiX before the installers. Never clobber a source archive on retry.
+            $existing = @($draft.assets | Where-Object name -CEQ $env:WIX_SOURCE_FILE)
+            if (!$existing.Count) {
+              gh release upload $env:TAG $wix
+              if ($LASTEXITCODE -ne 0) { throw "WiX source upload failed" }
+            } elseif ($existing.Count -ne 1 -or $existing[0].digest -cne "sha256:$env:WIX_SOURCE_SHA256") {
+              throw "WiX source in the draft differs from the reviewed archive"
+            }
+          }
+          gh release upload $env:TAG @files --clobber
+
+  publish-release:
+    needs: [prepare-release, publish-tauri]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recheck the revision, draft and source archives and publish by ID
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
+          OBJECT: ${{ needs.prepare-release.outputs.object }}
+          COMMIT: ${{ needs.prepare-release.outputs.commit }}
+          RELEASE_ID: ${{ needs.prepare-release.outputs.id }}
+          DIGEST: ${{ needs.prepare-release.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$OBJECT"
+          gh release view "$TAG" --json databaseId,isDraft,body,assets |
+            jq -e --arg marker "<!-- cerudew-source $OBJECT $COMMIT -->" --arg digest "$DIGEST" \
+              --argjson id "$RELEASE_ID" --arg win "Cerudew_${TAG#v}_x64-no-webview2" '
+              [$win + "-setup.exe", $win + ".msi"] as $windows |
+              [.assets[].name] as $names |
+              .databaseId == $id and .isDraft and (.body | endswith($marker)) and
+              (([.assets[].name | select(test("\\.(exe|msi)($|\\.)"; "i"))] | sort) == ($windows | sort)) and
+              any(.assets[]; .name | endswith(".deb")) and any(.assets[]; .name | endswith(".rpm")) and
+              all(("x64", "aarch64"); . as $arch | $names | index("Cerudew_" + $arch + ".app.tar.gz") != null and
+                index("Cerudew_" + ($ENV.TAG | ltrimstr("v")) + "_" + $arch + ".dmg") != null) and
+              all(.assets[]; .name | test($ENV.EXCLUDED_ASSET_PATTERN; "i") | not) and
+              ([.assets[] | select(.name == $ENV.WIX_SOURCE_FILE) | .digest] == [("sha256:" + $ENV.WIX_SOURCE_SHA256)]) and
+              any(.assets[]; .name == "graphviz-14.1.1.tar.gz" and .digest == $digest)
+            ' >/dev/null
+          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false --silent
+
+  deploy-pages:
+    needs: [prepare-release, publish-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Do not replace a newer site when retrying an older release
+        id: latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
+          OBJECT: ${{ needs.prepare-release.outputs.object }}
+          RELEASE_ID: ${{ needs.prepare-release.outputs.id }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$OBJECT"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .id)"
+          if [[ "$latest" == "$RELEASE_ID" ]]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$TAG is no longer the latest release, skipping Pages"
+          fi
+
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        if: steps.latest.outputs.deploy == 'true'
+        with:
+          artifact_name: ${{ needs.prepare-release.outputs.pages }}

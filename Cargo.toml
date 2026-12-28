@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/cerudew-api-contract",
+  "crates/cerudew-application",
+  "crates/cerudew-contract",
+  "crates/cerudew-core",
+  "crates/cerudew-image",
+  "crates/cerudew-sheets",
+  "crates/cerudew-mcp",
+  "crates/cerudew-rest",
+  "crates/cerudew-web",
+  "crates/cerudew-templates",
+  "src-tauri",
+]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+base64 = "0.22"
+fs2 = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+ropey = "1.6.1"
+
+# BiRefNet processes a 1024x1024 tensor even in the desktop debug build.
+[profile.dev.package.rten]
+opt-level = 3
+[profile.dev.package.rten-gemm]
+opt-level = 3
+[profile.dev.package.rten-tensor]
+opt-level = 3
+[profile.dev.package.rten-simd]
+opt-level = 3
+[profile.dev.package.rten-vecmath]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.zlib-rs]
+opt-level = 3

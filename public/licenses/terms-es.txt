@@ -1,0 +1,41 @@
+Cerudew | Condiciones de uso y aviso sobre garantías
+Español · 2026-12-13 · r2 · Ki2Neon
+
+1. Ámbito y licencia
+
+Ki2Neon ofrece gratuitamente las versiones oficiales de Cerudew para escritorio y web. La licencia MIT que figura en cerudew.txt rige el software y la documentación originales. Permite el uso comercial, la copia, la modificación y la redistribución. Incluye los avisos de derechos de autor y de autorización en todas las copias o partes sustanciales. Estas condiciones no modifican la licencia ni le añaden requisitos.
+
+Conservas tus derechos sobre tus documentos. El mero uso de Cerudew no concede al desarrollador ningún derecho a publicar tu trabajo.
+
+2. Ausencia de garantías adicionales y de compromisos de servicio
+
+Cerudew está en desarrollo. Con las salvedades de la sección 3, se aplica la exclusión de garantías de la licencia MIT. El software se proporciona tal como está. El desarrollador no ofrece garantías adicionales de exactitud, seguridad, compatibilidad, idoneidad para un fin concreto, disponibilidad ininterrumpida ni conservación de los datos.
+
+Salvo que la ley lo exija o se acuerde por separado, el desarrollador no tiene la obligación de mantener el servicio web, seguir distribuyendo el software, ofrecer actualizaciones o correcciones, responder a consultas, hacer copias de seguridad ni recuperar archivos. Una respuesta o corrección voluntaria no implica un compromiso de asistencia continua.
+
+3. Responsabilidad y derechos protegidos
+
+Prevalecen las normas de obligado cumplimiento. Estas condiciones preservan los derechos de los consumidores, todos los recursos legales irrenunciables y las responsabilidades que no puedan excluirse, incluida la responsabilidad legal obligatoria por productos defectuosos. No limitan la responsabilidad por fraude, dolo o negligencia grave del desarrollador, sus representantes o empleados, ni por muerte, lesiones corporales o daños a la salud.
+
+Con sujeción a esas protecciones, la exclusión de responsabilidad de los autores y titulares de derechos de autor prevista en la licencia MIT se aplica en la medida permitida por la ley. Estas condiciones no generan responsabilidades adicionales. Tampoco te obligan a indemnizar al desarrollador ni a Microsoft.
+
+Si actúas en el ámbito de tu actividad empresarial o profesional y no tienes la condición de consumidor, el límite siguiente se aplica únicamente cuando sea legalmente válido y solo en caso de negligencia leve del desarrollador. Si subsiste alguna responsabilidad pese a la exclusión de la licencia MIT, la indemnización se limita a las pérdidas típicas del uso en cuestión que fueran razonablemente previsibles al celebrar el acuerdo. Los daños indirectos, el lucro cesante y la interrupción de la actividad solo se excluyen en la medida en que queden fuera de ese ámbito. Este límite no se aplica a los consumidores.
+
+4. Protege tu trabajo
+
+Los errores, los cambios de fuentes tipográficas o de software, las modificaciones de terceros y las herramientas externas pueden causar pérdidas de datos, divulgaciones involuntarias o diferencias entre la vista previa, la impresión y la exportación. Conserva copias de seguridad independientes. Comprueba el resultado antes de confiar en él. El guardado automático no sustituye a una copia de seguridad.
+
+Usa documentos y recursos de confianza. El contenido remoto puede cargarse sin que hagas clic. Un archivo HTML portátil puede contener archivos enlazados que estén fuera de la carpeta del documento. Antes de compartirlo, revisa los archivos, los permisos y la información confidencial. Comprueba a qué carpetas das acceso a las herramientas externas y revisa los cambios que propongan.
+
+5. Materiales y servicios de terceros
+
+Comprueba que tienes los derechos necesarios para usar y distribuir tu contenido. La licencia MIT de Cerudew no concede derechos sobre materiales de terceros. Las bibliotecas, los iconos y otros componentes tienen condiciones propias que figuran en los avisos incluidos. El desarrollador no controla los servicios de terceros ni las versiones modificadas de forma independiente y no ofrece garantías sobre ellos.
+
+En Windows se requiere Microsoft Edge WebView2 Runtime, que se instala por separado y se rige por las condiciones de Microsoft. Cerudew no distribuye este entorno de ejecución. Consulta el aviso específico del cargador del SDK en rust.txt. En privacy-es.txt encontrarás información sobre el almacenamiento, las conexiones y tus opciones.
+
+6. Versiones y consultas
+
+Esta edición de las condiciones se aplica a la versión que acompaña. Las revisiones posteriores no modifican de forma retroactiva los derechos ya concedidos. Elegir un idioma no determina la legislación aplicable ni el tribunal competente. Estas condiciones no imponen jurisdicción exclusiva ni arbitraje obligatorio. Si una disposición es inválida, la ley determina los efectos sobre las demás disposiciones.
+
+GitHub Issues es un espacio público y está destinado únicamente a consultas generales. No incluyas datos personales ni archivos.
+https://github.com/Ki2Neon/Cerudew/issues

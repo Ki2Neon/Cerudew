@@ -1,0 +1,74 @@
+[package]
+name = "cerudew"
+version = "1.0.0"
+description = "Cerudew Markdown editor"
+authors = ["Ki2Neon"]
+license = "MIT"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "cerudew_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+cerudew-templates = { path = "../crates/cerudew-templates" }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+fs2.workspace = true
+cssparser = "=0.37.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tga", "tiff"] }
+percent-encoding = "2.3"
+quick-xml = "=0.41.0"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "native-tls"] }
+cerudew-core = { path = "../crates/cerudew-core" }
+cerudew-contract = { path = "../crates/cerudew-contract" }
+cerudew-application = { path = "../crates/cerudew-application" }
+cerudew-rest = { path = "../crates/cerudew-rest" }
+tauri = { version = "=2.10.3", features = ["protocol-asset", "tray-icon", "unstable"] }
+tauri-plugin-autostart = "=2.5.1"
+tauri-plugin-dialog = "=2.7.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-opener = "=2.5.3"
+tauri-plugin-wdio = { version = "=1.4.0", optional = true }
+tauri-plugin-wdio-webdriver = { version = "=1.4.0", optional = true }
+thiserror = "2"
+base64.workspace = true
+rand = "0.9"
+sha2.workspace = true
+tempfile = "3"
+tokio.workspace = true
+trash = "5.2.6"
+
+[target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
+cerudew-image = { path = "../crates/cerudew-image" }
+cerudew-sheets = { path = "../crates/cerudew-sheets" }
+arboard = { version = "=3.7.0", default-features = false }
+drag = "=2.1.1" # matches the GTK 0.18 ABI used by Tauri 2.10
+crossbeam-channel = "0.5"
+notify = "8.2"
+pdfium-render = { version = "=0.9.8", default-features = false, features = ["pdfium_8179", "thread_safe"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18" # Tauri's GTK ABI, including the GNOME/Thunar clipboard target
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.38.2"
+windows-core = "0.61"
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_DirectWrite", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Controls", "Win32_UI_WindowsAndMessaging", "Win32_Security_Cryptography"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_SystemServices"] }

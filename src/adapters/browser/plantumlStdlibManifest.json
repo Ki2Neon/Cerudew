@@ -1,0 +1,237 @@
+{
+  "plantUmlCoreVersion": "1.2026.6",
+  "upstreamCommit": "6287b33c5d1be2f7b0d480687d0b5a1accbd7971",
+  "assets": [
+    {
+      "key": "adaml",
+      "file": "adaml.min.js",
+      "name": "adaml",
+      "displayName": "AdaML",
+      "version": "0.1.2",
+      "license": "GPL-3.0-or-later (independent .puml files); MIT (loader)",
+      "source": "https://github.com/rocher/AdaML",
+      "bytes": 1064,
+      "sha256": "0a4c1eda46f62c21a293249b524b1c144c3d7b7a369f36ca0dc1c058241847ad"
+    },
+    {
+      "key": "archimate",
+      "file": "archimate.min.js",
+      "name": "archimate",
+      "displayName": "Archimate",
+      "version": "3.2.2",
+      "license": "MIT",
+      "source": "https://github.com/plantuml-stdlib/Archimate-PlantUML",
+      "bytes": 144087,
+      "sha256": "5a06d2cc43cecff2b720cd6cbc08d60a6259211316f779c9f666c8c5988dfd85"
+    },
+    {
+      "key": "awslib",
+      "file": "awslib.min.js",
+      "name": "awslib",
+      "displayName": "Awslib",
+      "version": "",
+      "license": "MIT (code); CC-BY-ND-2.0 (icons)",
+      "source": "https://github.com/awslabs/aws-icons-for-plantuml",
+      "bytes": 1884,
+      "sha256": "b6184dae90807c6863a7b527fcc2bcc2e4dbf9b62e6161dd81a625ce0b78c14e"
+    },
+    {
+      "key": "awslib10",
+      "file": "awslib10.min.js",
+      "name": "awslib10",
+      "displayName": "Awslib10",
+      "version": "10.0.0",
+      "license": "MIT (code); CC-BY-ND-2.0 (icons)",
+      "source": "https://github.com/awslabs/aws-icons-for-plantuml",
+      "bytes": 1681991,
+      "sha256": "019f09186ae77196d81b47a7ab94c1f2b9b9e841f75d6051e69c48d1ea14c7af"
+    },
+    {
+      "key": "awslib14",
+      "file": "awslib14.min.js",
+      "name": "awslib14",
+      "displayName": "Awslib14",
+      "version": "14.0.0",
+      "license": "MIT (code); CC-BY-ND-2.0 (icons)",
+      "source": "https://github.com/awslabs/aws-icons-for-plantuml",
+      "bytes": 8188110,
+      "sha256": "b6391f87a7efb7f59a92c1ec07d2cc7e85de190e1bfd2155967e4afbbf7525c7"
+    },
+    {
+      "key": "awslib20",
+      "file": "awslib20.min.js",
+      "name": "awslib20",
+      "displayName": "Awslib20",
+      "version": "20.0",
+      "license": "MIT (code); CC-BY-ND-2.0 (icons)",
+      "source": "https://github.com/awslabs/aws-icons-for-plantuml",
+      "bytes": 10182413,
+      "sha256": "1ecae17a7fa4059c7984bbc665e581225288e6c0591e6a8e07519643f2385f41"
+    },
+    {
+      "key": "bootstrap",
+      "file": "bootstrap.min.js",
+      "name": "bootstrap",
+      "displayName": "Bootstrap",
+      "version": "1.13.1",
+      "license": "MIT",
+      "source": "https://github.com/twbs/icons",
+      "bytes": 607,
+      "sha256": "66649652b2973a66973df95d41fd34478ba889c690237484aae03f588dbf0ad0"
+    },
+    {
+      "key": "bootstrap1.12.1",
+      "file": "bootstrap1.12.1.min.js",
+      "name": "bootstrap1.12.1",
+      "displayName": "Bootstrap",
+      "version": "1.12.1",
+      "license": "MIT",
+      "source": "https://github.com/twbs/icons",
+      "bytes": 1033871,
+      "sha256": "c266e58b1513b901485ec21260bf9aeede9b585805670c86e1111317288f35b6"
+    },
+    {
+      "key": "bootstrap1.13.1",
+      "file": "bootstrap1.13.1.min.js",
+      "name": "bootstrap1.13.1",
+      "displayName": "Bootstrap",
+      "version": "1.13.1",
+      "license": "MIT",
+      "source": "https://github.com/twbs/icons",
+      "bytes": 1044640,
+      "sha256": "1a9473793e2e7c5ce027d52dca0968e254bd570bff0f8e4e54fffa7d5a80a127"
+    },
+    {
+      "key": "c4",
+      "file": "c4.min.js",
+      "name": "C4",
+      "displayName": "C4 (C4-PlantUML)",
+      "version": "2.13.0",
+      "license": "MIT",
+      "source": "https://github.com/plantuml-stdlib/C4-PlantUML",
+      "bytes": 181698,
+      "sha256": "961653a412fa60ca3f0a262f788a3b65c8e9c8fbf6475df7beb79b11bb22c7be"
+    },
+    {
+      "key": "cloudinsight",
+      "file": "cloudinsight.min.js",
+      "name": "cloudinsight",
+      "displayName": "Cloudinsight",
+      "version": "1.0.0",
+      "license": "MIT; OFL-1.1",
+      "source": "https://github.com/plantuml-stdlib/cicon-plantuml-sprites",
+      "bytes": 62697,
+      "sha256": "2a8ad4f46764295bbebf85f79ec12f2d1a09b18ba03830ac3522fd7fe89ab469"
+    },
+    {
+      "key": "domainstory",
+      "file": "domainstory.min.js",
+      "name": "domainstory",
+      "displayName": "DomainStory",
+      "version": "0.4.0",
+      "license": "MIT",
+      "source": "https://github.com/johthor/DomainStory-PlantUML",
+      "bytes": 30442,
+      "sha256": "87bd5b5c166510e1dfcf157c28c68f7d1ec90b77cde81d45e76586c54f91c864"
+    },
+    {
+      "key": "eip",
+      "file": "eip.min.js",
+      "name": "eip",
+      "displayName": "Eip",
+      "version": "1.0.0",
+      "license": "MIT",
+      "source": "https://github.com/plantuml-stdlib/EIP-PlantUML",
+      "bytes": 39425,
+      "sha256": "1b075a46c425c3f83e4aa6c9e980cae117c0a4f772db0599498a4be7540a1774"
+    },
+    {
+      "key": "k8s",
+      "file": "k8s.min.js",
+      "name": "k8s",
+      "displayName": "K8s",
+      "version": "1.0.0",
+      "license": "MIT; Apache-2.0",
+      "source": "https://github.com/dcasati/kubernetes-PlantUML",
+      "bytes": 50160,
+      "sha256": "ae7f34bd12855986701d0190f2d1cb9a82c71f82ccc3bf855e013c5074dfe891"
+    },
+    {
+      "key": "kubernetes",
+      "file": "kubernetes.min.js",
+      "name": "kubernetes",
+      "displayName": "Kubernetes",
+      "version": "5.3.45",
+      "license": "Apache-2.0",
+      "source": "https://github.com/plantuml-stdlib/plantuml-kubernetes-sprites",
+      "bytes": 307369,
+      "sha256": "5f901a02b3398d2a6987af32df106c97ecc6ce449b8ce78940076b2f4c2839b5"
+    },
+    {
+      "key": "material",
+      "file": "material.min.js",
+      "name": "material",
+      "displayName": "Material",
+      "version": "2.1.19",
+      "license": "Apache-2.0; OFL-1.1",
+      "source": "https://github.com/Templarian/MaterialDesign",
+      "bytes": 528,
+      "sha256": "1aaf3af0e4c5d9c2c4fd1e487d4707dde5f3d709531907fbd792b1b93051a8b5"
+    },
+    {
+      "key": "material2.1.19",
+      "file": "material2.1.19.min.js",
+      "name": "material2.1.19",
+      "displayName": "Material",
+      "version": "2.1.19",
+      "license": "Apache-2.0; OFL-1.1",
+      "source": "https://github.com/Templarian/MaterialDesign",
+      "bytes": 5990298,
+      "sha256": "befaeae8790911dedc7344217c7fbb49906348c9d494ce148ad3596f68ef7cda"
+    },
+    {
+      "key": "material2",
+      "file": "material2.min.js",
+      "name": "material",
+      "displayName": "Material",
+      "version": "2.1.19",
+      "license": "Apache-2.0; OFL-1.1",
+      "source": "https://github.com/Templarian/MaterialDesign",
+      "bytes": 533,
+      "sha256": "9fad39687c9a23cffa5ad5ad0b11fb0ed7f03dd97e2ce4f8836abc2f7b7b7bd4"
+    },
+    {
+      "key": "material7.4.47",
+      "file": "material7.4.47.min.js",
+      "name": "material7.4.47",
+      "displayName": "Material",
+      "version": "7.4.47",
+      "license": "Apache-2.0; Pictogrammers Free License",
+      "source": "https://github.com/Templarian/MaterialDesign-SVG",
+      "bytes": 16308261,
+      "sha256": "79060711c0a004d09f244e1f3506e9eac1816b0b835de9d3f5172f627ba0b281"
+    },
+    {
+      "key": "material7",
+      "file": "material7.min.js",
+      "name": "material",
+      "displayName": "Material",
+      "version": "7.4.47",
+      "license": "Apache-2.0; Pictogrammers Free License",
+      "source": "https://github.com/Templarian/MaterialDesign-SVG",
+      "bytes": 533,
+      "sha256": "7f537722af787a914f247fed79bb5a522e1508bf13589b0f55f9fc29483d8b4b"
+    },
+    {
+      "key": "tupadr3",
+      "file": "tupadr3.min.js",
+      "name": "tupadr3",
+      "displayName": "Tupadr3",
+      "version": "3.0.0",
+      "license": "MIT; OFL-1.1; CC-BY-4.0; Apache-2.0",
+      "source": "https://github.com/tupadr3/plantuml-icon-font-sprites",
+      "bytes": 13334055,
+      "sha256": "c173225ee9d48c8d7654a56584e70edcacc2acc596f11bc6843d76e5feb17e70"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+.cerudew-table-menu {
+  position: fixed;
+  z-index: 1050;
+  box-sizing: border-box;
+  width: min(318px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+  color: var(--text, CanvasText);
+  background: var(--surface, Canvas);
+  border: 1px solid var(--border-strong, ButtonBorder);
+  border-radius: 9px;
+  box-shadow: 0 6px 24px #0003, 0 1px 4px #0001;
+  font: 13px/1.35 system-ui, sans-serif;
+  text-align: left;
+  white-space: normal;
+  letter-spacing: normal;
+  user-select: none;
+  cursor: default;
+  container-type: inline-size;
+}
+.cerudew-table-menu:not(:has(.is-icons, [data-action^="format-"])) { width: min(218px, calc(100vw - 16px)); }
+.cerudew-table-menu__group {
+  display: grid;
+  grid-template-columns: repeat(var(--buttons), minmax(0, 1fr));
+  gap: 3px;
+}
+.cerudew-table-menu__group + .cerudew-table-menu__group { margin-top: 3px; }
+.cerudew-table-menu__group + .is-separated {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border, ButtonBorder);
+}
+.cerudew-table-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 5px 7px;
+  margin: 0;
+  min-height: 32px;
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cerudew-table-menu button > * { pointer-events: none; }
+.cerudew-table-menu svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.cerudew-table-menu button small { margin-left: auto; color: var(--text-soft); }
+.cerudew-table-menu [data-action="format"] small { font-size: 18px; line-height: 1; }
+.cerudew-table-menu .is-icons button {
+  justify-content: center;
+  padding-inline: 2px;
+  background-color: var(--surface-muted, ButtonFace);
+}
+.cerudew-table-menu .is-axis button:nth-child(2n+3) { margin-left: 5px; }
+.cerudew-table-menu button.is-danger { color: var(--danger, light-dark(#b42318, #ff8984)); }
+.cerudew-table-menu button:disabled { opacity: .39; cursor: default; }
+.cerudew-table-menu button:enabled:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--focus, Highlight) 45%, transparent);
+  background: var(--selection, Highlight);
+}
+.cerudew-table-menu button.is-danger:enabled:is(:hover, :focus-visible) {
+  background: var(--danger-bg, color-mix(in srgb, currentColor 12%, transparent));
+  border-color: currentColor;
+}
+.cerudew-table-menu button:focus-visible { outline: 1px solid var(--focus, Highlight); outline-offset: -1px; }
+.cerudew-table-menu__hint {
+  box-sizing: content-box;
+  margin: 6px 2px 0;
+  padding: 6px 4px 0;
+  color: var(--text-soft, GrayText);
+  border-top: 1px solid var(--border, ButtonBorder);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 16px;
+}
+@container (width < 265px) {
+  .cerudew-table-menu__group:not(.is-icons) { grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); }
+  .cerudew-table-menu button { padding-inline: 4px; gap: 4px; }
+}
+@media (pointer: coarse) {
+  .cerudew-table-menu button { min-height: 42px; }
+}

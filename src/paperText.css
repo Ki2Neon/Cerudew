@@ -1,0 +1,59 @@
+/* Only paper views consume the per-block base supplied by the renderer.
+   Keep the original block as the pagination, table and layout target. */
+.markdown-body--a4 [data-cerudew-paper-text] {
+  --cerudew-block-base: var(--cerudew-paper-size);
+  --cerudew-font-family: var(--cerudew-paper-family);
+  --cerudew-heading-font-family: var(--cerudew-paper-heading);
+}
+
+.markdown-body--a4 [data-cerudew-paper-text]:not(pre, h1, h2, h3, h4, h5, h6) {
+  font-family: var(--cerudew-font-family);
+  font-size: var(--cerudew-paper-size);
+}
+
+/* An explicit font_size on a block still wins via its inline style. */
+.markdown-body h1 { font-size: calc(var(--cerudew-block-base, 1em) * 2); }
+.markdown-body h2 { font-size: calc(var(--cerudew-block-base, 1em) * 1.5); }
+.markdown-body h3 { font-size: calc(var(--cerudew-block-base, 1em) * 1.25); }
+.markdown-body h4 { font-size: var(--cerudew-block-base, 1em); }
+.markdown-body h5 { font-size: calc(var(--cerudew-block-base, 1em) * 0.875); }
+.markdown-body h6,
+.markdown-body pre { font-size: calc(var(--cerudew-block-base, 1em) * 0.85); }
+
+/* Empty cells still reserve one line at the table's current font and scale. */
+.markdown-body :is(th, td):empty::before {
+  content: "";
+  display: block;
+  height: 1lh;
+}
+
+/* Shared by the measurement frame, preview, presentation and print.
+ * Bands have intrinsic height. A column inside a band must never claim the
+ * remaining height of the body, which depends on the band's own size. */
+.preview-section__page-frame .cerudew-paper-band.markdown-body {
+  position: absolute;
+  left: var(--cerudew-page-margin-left);
+  right: var(--cerudew-page-margin-right);
+  display: flow-root;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 2mm 0;
+  font-size: var(--cerudew-font-size, 10.5pt);
+  line-height: 1.5;
+  background: transparent;
+}
+/* Split any spare margin between the paper edge and the body. A taller
+ * band has already enlarged its margin during pagination. */
+.cerudew-paper-band.cerudew-page-header {
+  top: calc(var(--cerudew-page-margin-top, 16mm) / 2);
+  transform: translateY(-50%);
+}
+.cerudew-paper-band.cerudew-page-footer {
+  bottom: calc(var(--cerudew-page-margin-bottom, 18mm) / 2);
+  transform: translateY(50%);
+}
+.cerudew-paper-band > div { display: flow-root; }
+.cerudew-paper-band > div > :last-child { margin-bottom: 0; }
+.cerudew-paper-band > div > :first-child { margin-top: 0; }
+.cerudew-paper-band [data-cerudew-ratio="column"]:not([data-cerudew-ratio-height]) { height: auto; }
+.cerudew-variable { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }

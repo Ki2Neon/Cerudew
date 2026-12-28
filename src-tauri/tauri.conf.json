@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Cerudew",
+  "version": "1.0.0",
+  "identifier": "com.accou.cerudew",
+  "build": {
+    "beforeDevCommand": "pnpm prepare:desktop && pnpm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm run build:desktop",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": ["default", "preview-capture", "help", "presenter"],
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "**"
+        ]
+      },
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Ki2Neon",
+    "targets": "all",
+    "resources": ["pdfium/*", "image-models/birefnet-lite.zlib"],
+    "externalBin": [
+      "binaries/cerudew-mcp"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "md"
+        ],
+        "mimeType": "text/markdown",
+        "name": "Markdown Document",
+        "description": "Open Markdown files with Cerudew"
+      }
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

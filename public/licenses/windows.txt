@@ -1,0 +1,40 @@
+Windows components
+==================
+
+The Cerudew MIT grant applies to Cerudew's original software. Microsoft
+components have their own terms. Microsoft trademarks belong to Microsoft.
+
+Microsoft Edge WebView2 Runtime
+------------------------------
+Both Windows installers marked "no-webview2" (EXE and MSI) require an
+existing Microsoft Edge WebView2 Runtime. They do not contain, download,
+install or update the Runtime or its bootstrapper. If the Runtime is
+missing, obtain it separately from Microsoft before running Cerudew. For
+offline installation you can prepare Microsoft's standalone installer on
+a connected device and install it separately on the destination computer.
+
+Microsoft Edge WebView2 Runtime is a separate Microsoft product subject to
+the applicable Microsoft software license terms. The WebView2 SDK loader
+included in the Cerudew binary has a separate notice in rust.txt. This
+notice does not change those terms or require acceptance on Microsoft's
+behalf. See the bundled terms of use and privacy notice in your language.
+
+Privacy and updates
+-------------------
+WebView2 contains Microsoft Defender SmartScreen. If enabled, SmartScreen
+collects information from users and sends it to Microsoft. WebView2 may
+also collect and send diagnostic data to Microsoft. The Evergreen Runtime
+can receive automatic updates independently of Cerudew, including without
+notice on Windows 7 and 8.1. Offline editing does not require a network.
+https://aka.ms/privacy
+https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen
+https://learn.microsoft.com/en-us/legal/microsoft-edge/privacy#webview2
+
+https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution
+
+Windows runtime prerequisites
+-----------------------------
+The cerudew-mcp companion executable uses the Microsoft Visual C++ v14 x64
+runtime on Windows. The Visual C++ redistributable is not bundled. Obtain it
+separately from Microsoft if the runtime is missing.
+https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist

@@ -1,0 +1,24 @@
+[package]
+name = "cerudew-image"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cerudew-core = { path = "../cerudew-core" }
+cerudew-contract = { path = "../cerudew-contract" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+imageproc = { version = "0.27", default-features = false }
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+cosmic-text = "0.19"
+rten = { version = "0.28", default-features = false, features = ["onnx_format"] }
+rten-tensor = "0.28"
+rten-onnx = "0.28"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["AI_MachineLearning", "Storage_Streams", "Win32_System_WinRT"] }

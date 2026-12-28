@@ -1,0 +1,37 @@
+Native image editor models
+
+BiRefNet (Bilateral Reference for High-Resolution Dichotomous Image Segmentation)
+https://github.com/ZhengPeng7/BiRefNet
+https://huggingface.co/ZhengPeng7/BiRefNet/discussions/23
+
+BiRefNet Lite FP32, bundled with Cerudew desktop using reversible compression
+https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/blob/de15b22ba131738a16dff04aab8bdf8dc32e3ac1/onnx/model.onnx
+SHA-256 5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333
+
+BiRefNet FP32, optional download
+https://huggingface.co/onnx-community/BiRefNet-ONNX/blob/534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67/onnx/model.onnx
+SHA-256 58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c
+
+The runtime replaces equivalent bilinear sampling operations in memory for the above exports.
+
+MIT License
+
+Copyright (c) 2024 ZhengPeng
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
