@@ -7,6 +7,10 @@ on:
         description: "Release tag to retry from the default branch"
         required: true
         type: string
+      intel_macos_runner:
+        description: "Use an Intel host for both macOS targets when Apple Silicon runners are unavailable"
+        type: boolean
+        default: false
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
@@ -184,7 +188,7 @@ jobs:
   publish-tauri:
     name: Build ${{ matrix.label }}
     needs: prepare-release
-    runs-on: ${{ matrix.platform }}
+    runs-on: ${{ matrix.platform == 'macos-latest' && inputs.intel_macos_runner && 'macos-26-intel' || matrix.platform }}
 
     strategy:
       fail-fast: false
