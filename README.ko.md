@@ -34,7 +34,7 @@
 
 - **[데스크톱 앱 다운로드](https://github.com/Ki2Neon/Cerudew/releases)** Windows x64(`.exe` 또는 `.msi`, WebView2 필요), macOS(Apple Silicon 또는 Intel용 `.dmg`), Linux x64(`.deb`, `.rpm`). 로컬 파일의 상대 경로와 REST / MCP 연동은 데스크톱 앱에서 지원합니다.
   - Windows x64 설치 파일(`no-webview2`)에는 WebView2 Runtime이 포함되지 않습니다. 설치되어 있지 않다면 Cerudew를 실행하기 전에 Microsoft에서 별도로 받아 설치하세요. 오프라인 설치 파일도 제공됩니다.
-- **[브라우저에서 사용](https://ki2neon.github.io/Cerudew/)** 설치 없이 바로 사용할 수 있습니다. 원본에 덮어쓸 수 없는 브라우저에서는 저장할 때 사본을 다운로드합니다.
+- **[브라우저에서 사용](https://ki2neon.github.io/Cerudew/editor.html)** 설치 없이 바로 사용할 수 있습니다. 원본에 덮어쓸 수 없는 브라우저에서는 저장할 때 사본을 다운로드합니다.
 
 이 설명은 현재 소스 코드를 기준으로 하며 배포된 버전과 차이가 있을 수 있습니다. 화면은 일본어 인터페이스입니다. 사이드바의 **언어**에서 한국어, 일본어, 영어, 중국어 간체, 베트남어 중 하나를 선택하세요.
 

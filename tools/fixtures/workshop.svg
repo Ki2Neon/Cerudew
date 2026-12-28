@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="336" viewBox="0 0 1120 336">
+  <rect width="1120" height="336" fill="#84cffa"/>
+  <g fill="#141414" font-family="Arial, sans-serif" font-size="112" font-weight="bold" letter-spacing="-6">
+    <text x="48" y="143">Design</text>
+    <text x="48" y="247">Workshop</text>
+  </g>
+  <path fill="#0068db" d="M616 0h168v336H616z"/>
+  <circle cx="700" cy="84" r="84" fill="#fcc626"/>
+  <path fill="#171717" d="M616 336a168 168 0 0 1 168-168v168Z"/>
+  <path fill="#fff" d="M784 0h336v168H784z"/>
+  <path fill="#171717" d="M784 168V0a168 168 0 0 1 168 168Zm168 0V0a168 168 0 0 1 168 168Z"/>
+  <path fill="#fcc626" d="M784 168h336v168H784z"/>
+  <path fill="#0068db" d="M784 336a168 168 0 0 1 168-168 168 168 0 0 1-168 168Zm168 0a168 168 0 0 1 168-168 168 168 0 0 1-168 168Z"/>
+</svg>

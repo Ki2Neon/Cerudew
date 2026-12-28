@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-labelledby="title">
+  <title id="title">Design Workshop — Color and Form</title>
+  <rect width="1200" height="780" fill="#84cffa"/>
+  <path fill="#0068db" d="M600 0h600v600H600z"/>
+  <path fill="#171717" d="M600 0h300v300A300 300 0 0 1 600 0m300 0h300v300A300 300 0 0 1 900 0"/>
+  <circle cx="750" cy="450" r="150" fill="#fcc626"/>
+  <path fill="#fff" d="M900 600a300 300 0 0 1 300-300v300Z"/>
+  <path fill="#fcc626" d="M0 600h1200v180H0Z"/>
+  <g fill="#171717" font-family="Arial, sans-serif" font-weight="bold">
+    <text x="52" y="85" font-size="38" letter-spacing="2">DESIGN LAB　/　01</text>
+    <g font-size="106" letter-spacing="-6">
+      <text x="46" y="342">Design</text>
+      <text x="46" y="443">Workshop</text>
+    </g>
+    <text x="52" y="542" font-size="42">Color &amp; Form</text>
+    <g font-size="54" letter-spacing="-1">
+      <text x="52" y="710">06.14</text>
+      <text x="359" y="710">13:00 – 15:00</text>
+      <text x="885" y="710">Atelier 02</text>
+    </g>
+  </g>
+</svg>

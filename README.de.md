@@ -32,7 +32,7 @@ Unter den 36 Vorlagen sind acht Präsentationen. Wähle eine aus, passe den Inha
 
 - **[Desktop-App herunterladen](https://github.com/Ki2Neon/Cerudew/releases)** Windows x64 (`.exe` oder `.msi`, benötigt WebView2), macOS (`.dmg` für Apple Silicon oder Intel) und Linux x64 (`.deb` oder `.rpm`). Die Desktop-App unterstützt relative Pfade zu lokalen Dateien sowie REST und MCP.
   - Die Installationsdateien für Windows x64 (`no-webview2`) enthalten keine WebView2 Runtime. Falls sie fehlt, beziehe sie separat von Microsoft und installiere sie vor dem Start von Cerudew. Microsoft bietet auch ein Offline-Installationsprogramm an.
-- **[Im Browser testen](https://ki2neon.github.io/Cerudew/)** Keine Installation nötig. Kann der Browser die Originaldatei nicht überschreiben, lädt er beim Speichern eine Kopie herunter.
+- **[Im Browser testen](https://ki2neon.github.io/Cerudew/editor.html)** Keine Installation nötig. Kann der Browser die Originaldatei nicht überschreiben, lädt er beim Speichern eine Kopie herunter.
 
 Die Anleitung beschreibt den aktuellen Quellstand. Veröffentlichte Versionen können davon abweichen. Die Bildschirmfotos zeigen die japanische Oberfläche. Wähle in der Seitenleiste unter **Language** (言語) Englisch, Japanisch, vereinfachtes Chinesisch, Koreanisch oder Vietnamesisch.
 

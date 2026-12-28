@@ -30,6 +30,7 @@ No real Tauri E2E test may mock IPC, desktop Rust, or filesystem. Browser tests 
 | `pnpm test:browser` | Fresh WASM build, then Vitest Browser functional suite |
 | `pnpm check:docs` | README navigation, local screenshots, document links, the generated parameter reference and the code language catalogue |
 | `pnpm test:handbook` | Build the app and test both pages together with external traffic blocked in Chromium |
+| `node tests/production/landing.mjs` | Test the built landing page under a project path, including media, slides, calculations, mobile navigation and editor links |
 | `pnpm test:tauri` | E2E-feature Tauri build, then real desktop critical path |
 | `pnpm test:tauri:grids` | Two hidden editors, independent table undo, saved-file range selection, linked recalculation, conflict and retry |
 | `pnpm test:tauri --files` | Two editor windows, local preview and PDF text, insertion and undo, conflict handling, external rename, relative links and a second process with the same private profile |
@@ -49,7 +50,7 @@ No real Tauri E2E test may mock IPC, desktop Rust, or filesystem. Browser tests 
 | `pnpm test:perf` | Fresh WASM build, then Node and headless Browser performance measurements |
 | `pnpm build:web && node tests/perf/code-startup.mjs` | Cold editor startup, lazy syntax worker assets, 100 TypeScript blocks, typing latency and renderer JavaScript heap in a fresh Chromium profile with external requests blocked |
 | `pnpm test:perf:tauri` | E2E-feature desktop build, then WebView2/IPC performance measurements |
-| `pnpm test:ci` | Local release checks on Windows including formatting, typecheck, lint, contracts, docs, Clippy, Rust workspace, Unit, Browser, portable export, production handbook and syntax, Tauri smoke and linked spreadsheets |
+| `pnpm test:ci` | Local release checks on Windows including formatting, typecheck, lint, contracts, docs, Clippy, Rust workspace, Unit, Browser, portable export, production landing page, handbook and syntax, Tauri smoke and linked spreadsheets |
 | `pnpm test:all` | Functional, Browser performance and Tauri performance suites |
 
 Windows requires Rust stable with `wasm32-unknown-unknown`, `wasm-pack`, Node 24, pnpm 10, Microsoft Edge WebView2 Runtime and the Tauri Windows build prerequisites. Install dependencies with `pnpm install --frozen-lockfile` and Chromium with `pnpm exec playwright install chromium`. Browser or desktop driver launch failures fail the run.

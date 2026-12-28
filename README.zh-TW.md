@@ -34,7 +34,7 @@
 
 - **[下載桌面版](https://github.com/Ki2Neon/Cerudew/releases)** Windows x64（`.exe` 或 `.msi`，需要 WebView2）、macOS（Apple 晶片或 Intel 版 `.dmg`）、Linux x64（`.deb` 或 `.rpm`）。使用本機檔案相對路徑或整合 REST / MCP 時，請選桌面版。
   - Windows x64 安裝程式（`no-webview2`）不含 WebView2 Runtime。若尚未安裝，請先向 Microsoft 取得並安裝，再啟動 Cerudew。Microsoft 也提供離線安裝程式。
-- **[在瀏覽器試用](https://ki2neon.github.io/Cerudew/)** 免安裝。若瀏覽器無法直接寫回原檔，儲存時會下載副本。
+- **[在瀏覽器試用](https://ki2neon.github.io/Cerudew/editor.html)** 免安裝。若瀏覽器無法直接寫回原檔，儲存時會下載副本。
 
 本頁介紹目前原始碼的功能，已發布的版本可能有所不同。畫面擷取自日文介面。 從側邊欄的**語言**選項選擇簡體中文、日文、英文、韓文或越南文。
 

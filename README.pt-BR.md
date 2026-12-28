@@ -32,7 +32,7 @@ Dos 36 modelos, 8 são apresentações. Escolha uma, adapte o conteúdo e, na vi
 
 - **[Baixar o aplicativo](https://github.com/Ki2Neon/Cerudew/releases)** Windows x64 (`.exe` ou `.msi`, exige WebView2), macOS (`.dmg` para Apple Silicon ou Intel) e Linux x64 (`.deb` ou `.rpm`). Use o aplicativo para computador se precisar de caminhos relativos para arquivos locais ou de integração com REST ou MCP.
   - Os instaladores para Windows x64 (`no-webview2`) não incluem o WebView2 Runtime. Se ele estiver ausente, obtenha-o diretamente da Microsoft e instale-o antes de abrir o Cerudew. A Microsoft também oferece um instalador offline.
-- **[Testar no navegador](https://ki2neon.github.io/Cerudew/)** Dispensa instalação. Se o navegador não puder gravar no arquivo original, ele baixará uma cópia ao salvar.
+- **[Testar no navegador](https://ki2neon.github.io/Cerudew/editor.html)** Dispensa instalação. Se o navegador não puder gravar no arquivo original, ele baixará uma cópia ao salvar.
 
 Este guia descreve o código atual. As versões publicadas podem ter menos recursos. As capturas mostram a interface em japonês. Na barra lateral, abra **Language** (言語) e escolha inglês, japonês, chinês simplificado, coreano ou vietnamita.
 

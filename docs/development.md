@@ -35,7 +35,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Vite の開発サーバーは `http://localhost:1420`。Rust Web Core を変更した後は `pnpm build:wasm` を再実行する。
+Vite の開発サーバーは `http://localhost:1420/` で製品紹介、`http://localhost:1420/editor.html` で Web 版の編集画面を開く。Tauri と既存の編集用クエリ付き URL は引き続き編集画面から起動する。Rust Web Core を変更した後は `pnpm build:wasm` を再実行する。
 
 デスクトップ版を開発する場合は、次の順で実行する。
 
@@ -135,6 +135,12 @@ pnpm test:browser
 入力補完と検索・置換は既存のCodeMirrorを利用。画面内の操作はブラウザのキーボードイベントで処理し、OS全体のキーは登録しない。説明書はViteで独立したページとして同梱し、本文の描画と検索は既存のRustコアをWebAssembly経由で使う。外部の検索サービスや翻訳サービスへの接続は不要。
 
 説明書から挿入する際、文書ごとに作成した `BroadcastChannel` で例のIDを渡す。本文・選択範囲・ファイルパスは送らない。編集画面は自身の同梱例から内容を取得し、開いている文書が変わっていない場合だけ挿入する。
+
+## Web の製品紹介
+
+`src/landing/` に表示とサンプルを置く。ライブデモは編集セッションを作らず、メモリ上の入力を既存の Rust Web Core で描画・再計算する。3D の操作にはポータブル HTML と同じビューアーを使う。
+
+`pnpm build:wasm` の後に `node tools/capture-landing.mjs` で操作画面を再撮影する。画像編集はローカルの見本を読み込んだ画像エディターを撮影する。歯車の GLB と動画も作り直す場合だけ `--media` を付ける。動画の生成には FFmpeg が必要。
 
 ## README の画面例
 

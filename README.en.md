@@ -34,7 +34,7 @@ Open **Templates** and choose one of the eight slide decks among the 36 samples.
 
 - **[Download the desktop app](https://github.com/Ki2Neon/Cerudew/releases)** Windows x64 (`.exe` or `.msi`, requires WebView2), macOS (Apple silicon or Intel `.dmg`), Linux x64 (`.deb` or `.rpm`). Use the desktop app for relative paths to local files and REST or MCP integration.
   - The Windows x64 installers (`no-webview2`) require an existing WebView2 Runtime. If missing, install it separately from Microsoft before starting Cerudew. Microsoft offers an offline installer.
-- **[Try it in your browser](https://ki2neon.github.io/Cerudew/)** No installation required. Browsers without direct write access download a copy when you save.
+- **[Try it in your browser](https://ki2neon.github.io/Cerudew/editor.html)** No installation required. Browsers without direct write access download a copy when you save.
 
 These examples cover the current source. Published builds may have fewer features. Screenshots show the Japanese interface. Use **Language** in the sidebar to choose English, Japanese, Simplified Chinese, Korean or Vietnamese.
 

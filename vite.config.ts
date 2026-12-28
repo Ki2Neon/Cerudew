@@ -31,6 +31,7 @@ export default defineConfig(async () => ({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        editor: resolve(__dirname, "editor.html"),
         help: resolve(__dirname, "help.html"),
         previewCapture: resolve(__dirname, "preview-capture.html"),
       },

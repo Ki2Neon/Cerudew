@@ -4,8 +4,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, Shape } from "three";
-import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { assemblyGlb } from "./fixtures/assembly.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const out = resolve(root, "docs/screenshots");
@@ -17,52 +16,6 @@ if (animated && (options.length > 1 || options[0] !== "--overview" && (!demo || 
   throw new Error("Use --overview or --demo=" + Object.keys(demos).join("|"));
 }
 const address = process.argv.slice(2).find(arg => !arg.startsWith("--"));
-
-// Original two-gear assembly. Only its GLB bytes are served by Playwright.
-// Loading, camera fitting, shading and rasterization use Cerudew's normal path.
-async function assemblyGlb() {
-  const group = new Group();
-  const circle = (x, y, radius) => new Path().absarc(x, y, radius, 0, 2 * Math.PI);
-  const extrude = (shape, color, x, z, depth) => {
-    const geometry = new ExtrudeGeometry(shape, {
-      depth, bevelThickness: 0.02, bevelSize: 0.014, bevelSegments: 2, curveSegments: 28,
-    });
-    const part = new Mesh(geometry, new MeshStandardMaterial({ color, metalness: 0.3, roughness: 0.45 }));
-    part.position.set(x, 0, z);
-    group.add(part);
-  };
-  function gear(x, radius, teeth, color, phase) {
-    const rim = new Shape();
-    for (let i = 0; i < teeth; i++) {
-      for (const [offset, relief] of [[0, -0.09], [0.18, 0.08], [0.48, 0.08], [0.66, -0.09]]) {
-        const a = (i + offset + phase) * (2 * Math.PI / teeth);
-        const p = [(radius + relief) * Math.cos(a), (radius + relief) * Math.sin(a)];
-        if (!i && !offset) rim.moveTo(...p);
-        else rim.lineTo(...p);
-      }
-    }
-    rim.closePath();
-    rim.holes.push(circle(0, 0, 0.2));
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3;
-      rim.holes.push(circle(0.62 * radius * Math.cos(a), 0.62 * radius * Math.sin(a), 0.15 * radius));
-    }
-    extrude(rim, color, x, 0, 0.36);
-    const hub = new Shape().absarc(0, 0, 0.34, 0, 2 * Math.PI);
-    hub.holes.push(circle(0, 0, 0.2));
-    extrude(hub, color, x, 0.36, 0.12);
-  }
-  gear(-0.925, 1.35, 24, 0x25aac5, 0);
-  gear(1.375, 0.9, 16, 0xffb251, -0.16);
-  // GLTFExporter uses FileReader only for reading binary blobs in this scene.
-  globalThis.FileReader ??= class {
-    async readAsArrayBuffer(blob) {
-      this.result = await blob.arrayBuffer();
-      this.onloadend?.();
-    }
-  };
-  return Buffer.from(await new GLTFExporter().parseAsync(group, { binary: true }));
-}
 
 const schedule = `| 時刻 | 場所 | 観察するもの |
 | :--- | :--- | :--- |
@@ -185,7 +138,7 @@ async function capture(context, url, name) {
     const glb = await assemblyGlb();
     await page.route("**/part.glb", route => route.fulfill({ contentType: "model/gltf-binary", body: glb }));
   }
-  await page.goto(url);
+  await page.goto(new URL("editor.html", url).href);
   await editor.waitFor();
   if (name) {
     page.setDefaultTimeout(8000);

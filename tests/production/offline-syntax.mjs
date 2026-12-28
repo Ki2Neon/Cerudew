@@ -53,7 +53,7 @@ try {
   assert.deepEqual(results.failures, []);
   assert.equal(results.checked, 308);
   const editor = await context.newPage();
-  await editor.goto(url);
+  await editor.goto(url + "editor.html");
   await editor.locator(".cerudew-tools__menu").click();
   await editor.locator('[data-menu-tab="help"]').click();
   await editor.locator(".menu-licenses").click();

@@ -36,7 +36,7 @@ Markdownで文章の構造を示し、仕上がりは隣で確認する。Cerude
 
 - **[デスクトップ版を入手](https://github.com/Ki2Neon/Cerudew/releases)** Windows x64（`.exe` / `.msi`、WebView2 必須）、macOS（Apple Silicon / Intel の `.dmg`）、Linux x64（`.deb` / `.rpm`）。ローカル素材の相対パスや REST / MCP 連携に対応。
   - Windows x64 版（`no-webview2`）には WebView2 Runtime が含まれない。未導入の PC には Microsoft から別途入手して事前にインストールする。オフライン用のインストーラーも利用可能。
-- **[ブラウザで試す](https://ki2neon.github.io/Cerudew/)** インストール不要。ファイルに直接上書きできないブラウザでは、保存時にダウンロードされる。
+- **[ブラウザで試す](https://ki2neon.github.io/Cerudew/editor.html)** インストール不要。ファイルに直接上書きできないブラウザでは、保存時にダウンロードされる。
 
 このページは開発中の機能を含む。公開版で使える機能はバージョンにより異なる。サイドバーの **言語** で日本語・英語・簡体字中国語・韓国語・ベトナム語を選べる。
 

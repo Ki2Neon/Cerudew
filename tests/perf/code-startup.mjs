@@ -44,7 +44,7 @@ try {
   }
   const editor = page.locator(".cm-content").first();
   const start = performance.now();
-  await page.goto(url);
+  await page.goto(url + "editor.html");
   await editor.waitFor();
   const startupMs = Math.round(performance.now() - start);
   const initialHeapBytes = await heapBytes();

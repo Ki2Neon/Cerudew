@@ -24,7 +24,7 @@ try {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
-  await page.goto(base);
+  await page.goto(base + "editor.html");
   const menu = page.locator(".cerudew-tools__menu");
   const editor = page.locator(".cm-content");
   const sidebar = page.locator(".editor-shell__sidebar");

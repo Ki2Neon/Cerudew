@@ -1,0 +1,65 @@
+.media-grid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.media-grid button {
+  border-radius: 18px;
+  background: white;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+}
+.media-grid button:hover { color: var(--blue); transform: translateY(-4px); }
+.media-grid img { width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; }
+.media-grid span, .model-controls, .model-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.media-grid span { min-height: 62px; }
+.media-grid svg { color: var(--blue); }
+.media-viewer { width: min(94vw, 1080px, (96dvh - 48px) * 1200 / 780); }
+.media-viewer video { display: block; width: 100%; max-height: calc(96dvh - 48px); }
+.model-example .cerudew-model-viewer {
+  position: relative;
+  height: min(62dvh, 60vw, 600px);
+  background: #f7f7f7;
+  overflow: hidden;
+}
+.model-example img, .model-example .cerudew-model-canvas, .model-example canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.model-example img { position: absolute; inset: 0; object-fit: contain; }
+.model-example [data-cerudew-model-frame-state="rendered"] img { display: none; }
+.model-example canvas { cursor: grab; outline-offset: -4px; }
+.model-example canvas:active { cursor: grabbing; }
+.model-example .cerudew-model-status {
+  position: absolute;
+  inset: auto 8px 8px;
+  padding: 8px;
+  background: #fffe;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.model-controls { justify-content: space-between; padding: 8px 16px; font-size: 14px; color: var(--muted); }
+.model-controls button { min-height: 40px; color: var(--blue); }
+.model-example:not(:has([data-cerudew-model-state="ready"])) .model-controls { visibility: hidden; }
+
+@media (max-width: 800px) {
+  .media-grid { gap: 12px; }
+  .media-grid span { min-height: 52px; font-size: 14px; gap: 6px; }
+  .media-viewer .viewer-image img { min-width: 620px; }
+}
+@media (max-width: 660px) {
+  .media-grid { grid-template-columns: minmax(0, 1fr); margin-top: 24px; gap: 16px; }
+  .media-grid img { max-height: 234px; }
+  .media-grid span { font-size: 16px; }
+  .model-controls { font-size: 12px; padding-inline: 12px; }
+  .model-controls button { gap: 5px; }
+  .model-example .cerudew-model-viewer { height: min(68vw, 54dvh); }
+}

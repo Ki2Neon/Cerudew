@@ -195,7 +195,8 @@ for (const [lang, name] of Object.entries(languages)) {
   const help = lang.startsWith("zh") ? "zh" : ["ja", "ko"].includes(lang) ? lang : "en";
   for (const href of [
     `public/licenses/terms-${lang}.txt`, `public/licenses/privacy-${lang}.txt`,
-    "https://ki2neon.github.io/Cerudew/", "https://github.com/Ki2Neon/Cerudew/releases",
+    "https://ki2neon.github.io/Cerudew/", "https://ki2neon.github.io/Cerudew/editor.html",
+    "https://github.com/Ki2Neon/Cerudew/releases",
     `https://ki2neon.github.io/Cerudew/help.html?lang=${help}`, "docs/usage.md", "docs/development.md", "docs/ratio-example.md",
     "Manual/cerudew-user-manual.md", "Manual/cerudew-parameter-reference.md", "Manual/cerudew-parameter-reference.md#旧記法からの移行",
     "docs/external-api-mcp.md", "docs/testing.md", "LICENSE", "THIRD-PARTY-NOTICES.md",

@@ -23,6 +23,7 @@ run("pnpm run test:portable");
 
 // Test the production bundle separately. WebDriver code belongs only in the E2E build.
 run("pnpm run bundle:web");
+run("node tests/production/landing.mjs");
 run("node tests/help/handbook.mjs");
 run("node tests/production/offline-syntax.mjs");
 buildTauriE2e();
